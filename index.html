@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1a2a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Let iznad Sarajeva</title>
+<title>Satelitski let</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,9 @@ canvas{display:block;width:100vw;height:100vh}
 .l{font-size:13px;opacity:.75;white-space:nowrap}
 #spd{left:calc(10px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top))}
 #alt{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));text-align:right}
-#hdg{left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;min-width:80px}
+#hdg{left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;min-width:150px}
+#vNav{opacity:1;font-size:14px;font-weight:600;color:#ffb3e6}
+#vNav b{display:inline-block;color:#ff6ad5}
 #thr{left:calc(10px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:46px;height:120px;padding:8px 0 6px;text-align:center}
 #thr .tr{position:relative;margin:0 auto;width:12px;height:86px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
 #thr .fl{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ffb547,#3ddc84);border-radius:6px}
@@ -38,7 +40,10 @@ canvas{display:block;width:100vw;height:100vh}
 #bD{right:calc(124px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:64px!important;height:64px!important}
 #ctl #bGas{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:98px;height:98px;font-size:24px;line-height:1.05}
 #ctl #bGas.on{background:#3ddc84;color:#06261a}
-#ctl #bCam{left:calc(50% + 60px);top:calc(8px + env(safe-area-inset-top));width:46px;height:46px;font-size:22px}
+#ctl #bCam{left:calc(50% + 90px);top:calc(8px + env(safe-area-inset-top));width:46px;height:46px;font-size:22px}
+#ctl #bAP{left:calc(50% + 142px);top:calc(8px + env(safe-area-inset-top));width:46px;height:46px;font-size:17px}
+#ctl #bTs{right:calc(50% + 90px);top:calc(8px + env(safe-area-inset-top));width:46px;height:46px;font-size:17px}
+#ctl #bAP.on{background:#3ddc84;color:#06261a}
 #mm{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(112px + env(safe-area-inset-top));width:118px;height:118px;border-radius:50%;pointer-events:auto;touch-action:none;box-shadow:0 0 0 2px rgba(255,255,255,.65),0 4px 14px rgba(0,0,0,.45);background:#24384a}
 #mm.big{right:50%;top:50%;transform:translate(50%,-50%);width:min(84vh,72vw);height:min(84vh,72vw);border-radius:18px;z-index:5}
 #attr{position:fixed;right:6px;bottom:2px;font:10px system-ui,sans-serif;color:rgba(255,255,255,.7);pointer-events:none;text-shadow:0 1px 2px #000}
@@ -47,7 +52,10 @@ canvas{display:block;width:100vw;height:100vh}
 #menu>*{pointer-events:auto}
 #mTop{position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));text-shadow:0 2px 8px rgba(0,0,0,.5)}
 #mTop h1{margin:0;font-size:clamp(26px,4.4vw,40px);line-height:1;font-weight:800}
-#mTop div{font-size:16px;opacity:.85}
+#mTop>div{font-size:16px;opacity:.9}
+#route{display:flex;gap:8px;align-items:center;margin-top:8px}
+#route select{font:600 17px 'Barlow Condensed',system-ui,sans-serif;color:#fff;background:rgba(6,16,28,.65);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 10px;max-width:min(230px,24vw);min-height:44px}
+#route select option{color:#000}
 #card{position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:min(360px,46vw);background:rgba(6,16,28,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:12px 16px 14px}
 #cType{font-size:28px;font-weight:800;line-height:1}
 #cAir{font-size:17px;opacity:.85;margin:2px 0 8px}
@@ -79,25 +87,25 @@ canvas{display:block;width:100vw;height:100vh}
 </head>
 <body>
 <div id="menu">
-  <div id="mTop"><h1>Let iznad Sarajeva</h1><div>Aerodrom Sarajevo · pista 12</div></div>
+  <div id="mTop"><h1>Satelitski let</h1><div id="mSub">Učitavam…</div><div id="route"><select id="from" aria-label="Polazak"></select><span>→</span><select id="to" aria-label="Odredište"></select></div></div>
   <button class="arr" id="prev" aria-label="Prethodni avion">‹</button>
   <button class="arr" id="next" aria-label="Sljedeći avion">›</button>
   <div id="card"><div id="cType"></div><div id="cAir"></div><div id="cSpec"></div><div id="dots"></div></div>
-  <div id="stat" style="position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(70px + env(safe-area-inset-top));font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.8)"></div>
+  <div id="stat" style="position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(134px + env(safe-area-inset-top));font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.8)"></div>
   <div id="help">Karta gore desno: dodirni je za veliku kartu · GAS dugme: pritisni = gas uključen, pritisni opet = isključen · ◀ ▶ skretanje · ▲ ▼ nos gore/dolje · ⟳ kamera</div>
   <button id="fly" disabled>Učitavam…</button>
 </div>
 <div id="hud" class="hide">
   <div class="p" id="spd"><div class="l">BRZINA</div><div class="big" id="vKt">0</div><div class="l" id="vKmh">0 km/h</div></div>
-  <div class="p" id="hdg"><div class="l" id="vName">KURS</div><div class="sm" id="vHdg">117°</div></div>
+  <div class="p" id="hdg"><div class="l" id="vName">KURS</div><div class="sm" id="vHdg">117°</div><div class="l" id="vNav"></div></div>
   <div class="p" id="alt"><div class="l">VISINA</div><div class="big" id="vAlt">0</div><div class="l" id="vAgl">0 m iznad tla</div><div class="l" id="vVs">0 ft/min</div></div>
   <div class="p" id="thr"><div class="tr"><div class="fl" id="vThr"></div></div><div class="l" style="margin-top:4px">GAS</div></div>
-  <div id="ctl"><button id="bL" aria-label="Lijevo">◀</button><button id="bR" aria-label="Desno">▶</button><button id="bU" aria-label="Nos gore">▲</button><button id="bD" aria-label="Nos dolje">▼</button><button id="bGas">GAS<br><small>ISKLJ.</small></button><button id="bCam" aria-label="Kamera">⟳</button></div>
+  <div id="ctl"><button id="bL" aria-label="Lijevo">◀</button><button id="bR" aria-label="Desno">▶</button><button id="bU" aria-label="Nos gore">▲</button><button id="bD" aria-label="Nos dolje">▼</button><button id="bGas">GAS<br><small>ISKLJ.</small></button><button id="bCam" aria-label="Kamera">⟳</button><button id="bAP">AP</button><button id="bTs">×1</button></div>
   <canvas id="mm"></canvas>
   <div id="warn">STALL</div>
   <div id="hint"></div>
 </div>
-<div id="crash" class="hide"><h2>Udes!</h2><div class="r" id="why"></div><div class="row"><button id="again">Ponovi let</button><button id="change">Promijeni avion</button></div></div>
+<div id="crash" class="hide"><h2 id="endT">Udes!</h2><div class="r" id="why"></div><div class="row"><button id="again">Ponovi let</button><button id="change">Izbornik</button></div></div>
 <div id="rot"><svg viewBox="0 0 100 100" fill="none" stroke="#ffd166" stroke-width="6"><rect x="30" y="10" width="40" height="80" rx="8"/><circle cx="50" cy="80" r="3" fill="#ffd166"/></svg>Okreni mobitel položeno (landscape)</div>
 <div id="attr">Snimci © Esri, Maxar, Earthstar Geographics · Reljef © Mapzen / AWS Terrain Tiles</div>
 
@@ -106,25 +114,29 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-// ================= geo =================
+// ================= geo (ishodište se pomjera na sredinu rute) =================
 const R=6378137,PI=Math.PI,D2R=PI/180;
-const LAT0=43.8246,LON0=18.3315,K=Math.cos(LAT0*D2R);
+let LAT0=43.82,LON0=18.33,K=1,MX0=0,MY0=0;
 const mercX=lon=>R*lon*D2R,mercY=lat=>R*Math.log(Math.tan(PI/4+lat*D2R/2));
-const MX0=mercX(LON0),MY0=mercY(LAT0);
+function setOrigin(lat,lon){LAT0=lat;LON0=lon;K=Math.cos(lat*D2R);MX0=mercX(lon);MY0=mercY(lat);}
+setOrigin(43.82,18.33);
 const W=(lon,lat)=>({x:(mercX(lon)-MX0)*K,z:-(mercY(lat)-MY0)*K});
+function toLL(X,Z){const my=-Z/K+MY0;return{lat:(2*Math.atan(Math.exp(my/R))-PI/2)/D2R,lon:(X/K+MX0)/R/D2R};}
 const span=z=>2*PI*R/2**z;
 function tileWorld(z,x,y){const S=span(z);return{x0:(-PI*R+x*S-MX0)*K,z0:-(PI*R-y*S-MY0)*K,size:S*K};}
 function worldToTile(X,Z,z){const S=span(z);const fx=(X/K+MX0+PI*R)/S,fy=(PI*R-(-Z/K+MY0))/S;const x=Math.floor(fx),y=Math.floor(fy);return{x,y,u:fx-x,v:fy-y};}
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const wrapA=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a;};
 
-// ================= pista 12/30 =================
-const RA=W(18.3171,43.8300),RB=W(18.3459,43.8192);
-const rdx=RB.x-RA.x,rdz=RB.z-RA.z,RLEN=Math.hypot(rdx,rdz);
-const RDIR={x:rdx/RLEN,z:rdz/RLEN},RPERP={x:-RDIR.z,z:RDIR.x};
-const RHDG=Math.atan2(RDIR.x,-RDIR.z);
-function rwyBlend(X,Z){const dx=X-RA.x,dz=Z-RA.z;const al=dx*RDIR.x+dz*RDIR.z,ac=Math.abs(dx*RPERP.x+dz*RPERP.z);
-  const d=Math.max(-al-160,al-RLEN-160,ac-110);if(d<=0)return 1;if(d>=260)return 0;const t=d/260;return 1-t*t*(3-2*t);}
+// ================= aerodromi (OurAirports: najduža pista) =================
+const APT=[["Sarajevo", "LQSA", "SJJ", 43.830002, 18.317101, 43.819199, 18.3459, 501, "11", "29", 150], ["Mostar", "LQMO", "OMO", 43.2929, 17.8403, 43.272999, 17.8514, 47, "15", "33", 158], ["Tuzla", "LQTZ", "TZL", 44.459801, 18.709299, 44.4575, 18.740299, 233, "09", "27", 148], ["Banja Luka", "LQBK", "BNX", 44.9524, 17.2946, 44.930401, 17.3004, 115, "16", "34", 148], ["Zagreb", "LDZA", "ZAG", 45.731876, 16.05197, 45.751907, 16.08243, 108, "04", "22", 148], ["Split", "LDSP", "SPU", 43.532101, 16.285601, 43.546001, 16.3106, 21, "05", "23", 148], ["Dubrovnik", "LDDU", "DBV", 42.569572, 18.247528, 42.55582, 18.282192, 158, "11", "29", 148], ["Beograd", "LYBE", "BEG", 44.824989, 20.289886, 44.808315, 20.327484, 99, "12R", "30L", 148], ["Podgorica", "LYPG", "TGD", 42.370602, 19.253, 42.348202, 19.2507, 36, "18", "36", 148], ["Ljubljana", "LJLJ", "LJU", 46.232498, 14.4404, 46.214901, 14.4748, 388, "12", "30", 148], ["Beč", "LOWW", "VIE", 48.119801, 16.578199, 48.0886, 16.591299, 182, "16", "34", 148], ["Budimpešta", "LHBP", "BUD", 47.4454, 19.2575, 47.423, 19.2939, 151, "13L", "31R", 148], ["München", "EDDM", "MUC", 48.362801, 11.7676, 48.366901, 11.8212, 447, "08L", "26R", 197], ["Frankfurt", "EDDF", "FRA", 50.0326, 8.53463, 50.045101, 8.58698, 100, "07C", "25C", 197], ["Rim", "LIRF", "FCO", 41.846001, 12.2615, 41.812401, 12.2755, 4, "16L", "34R", 196], ["Istanbul", "LTFM", "IST", 41.298828, 28.727039, 41.261921, 28.72776, 62, "17L", "35R", 196], ["Atina", "LGAV", "ATH", 37.9235, 23.9433, 37.9524, 23.9704, 83, "03R", "21L", 148], ["Zürich", "LSZH", "ZRH", 47.475601, 8.53595, 47.4454, 8.55673, 424, "16", "34", 197], ["Kopenhagen", "EKCH", "CPH", 55.592201, 12.603536, 55.616543, 12.641174, 4, "04L", "22R", 148], ["London Heathrow", "EGLL", "LHR", 51.47749, -0.489439, 51.477681, -0.433227, 24, "09L", "27R", 164], ["Pariz CDG", "LFPG", "CDG", 48.995701, 2.55274, 48.998798, 2.61018, 103, "08L", "26R", 148]].map(a=>({n:a[0],icao:a[1],iata:a[2],le:[a[3],a[4]],he:[a[5],a[6]],el:a[7],li:a[8],hi:a[9],w:Math.max(40,a[10]*.3048)}));
+let RWYS=[];
+function mkRwy(ap){const A=W(ap.le[1],ap.le[0]),B=W(ap.he[1],ap.he[0]);const dx=B.x-A.x,dz=B.z-A.z,len=Math.hypot(dx,dz),dir={x:dx/len,z:dz/len};
+  return{ap,A,B,len,dir,perp:{x:-dir.z,z:dir.x},hdg:Math.atan2(dir.x,-dir.z),el:ap.el,w:ap.w};}
+function rwyBlend1(r,X,Z){const dx=X-r.A.x,dz=Z-r.A.z;const al=dx*r.dir.x+dz*r.dir.z,ac=Math.abs(dx*r.perp.x+dz*r.perp.z);
+  const d=Math.max(-al-160,al-r.len-160,ac-r.w/2-90);if(d<=0)return 1;if(d>=260)return 0;const t=d/260;return 1-t*t*(3-2*t);}
+function flat(X,Z,h){for(const r of RWYS){const b=rwyBlend1(r,X,Z);if(b>0)return h+(r.el-h)*b;}return h;}
 
 // ================= visine =================
 function loadImg(url){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=rej;im.src=url;});}
@@ -135,12 +147,12 @@ function getElev(z,x,y){const k=z+'/'+x+'/'+y;let e=elev.get(k);if(e)return e;e=
 function sampleE(f,u,v){const px=clamp(u*256-.5,0,255),py=clamp(v*256-.5,0,255);const x0=px|0,y0=py|0,x1=Math.min(255,x0+1),y1=Math.min(255,y0+1),tx=px-x0,ty=py-y0;
   const a=f[y0*256+x0],b=f[y0*256+x1],c=f[y1*256+x0],d=f[y1*256+x1];return (a+(b-a)*tx)*(1-ty)+(c+(d-c)*tx)*ty;}
 function rawHeight(X,Z){for(let z=13;z>=7;z--){const t=worldToTile(X,Z,z);const e=elev.get(z+'/'+t.x+'/'+t.y);if(e&&e.data)return sampleE(e.data,t.u,t.v);}return null;}
-let rwyElev=521,demOK=0;
-function groundH(X,Z){let h=rawHeight(X,Z);if(h===null)h=rwyElev;const b=rwyBlend(X,Z);return b>0?h+(rwyElev-h)*b:h;}
+let baseElev=500,demOK=0;
+function groundH(X,Z){let h=rawHeight(X,Z);if(h===null)h=baseElev;return flat(X,Z,h);}
 
 // ================= scena =================
 const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.NoToneMapping;document.body.prepend(renderer.domElement);
 const scene=new THREE.Scene();const HAZE=new THREE.Color(0xbcd2e6);
 scene.fog=new THREE.FogExp2(HAZE,2.2e-5);scene.background=HAZE;
@@ -174,7 +186,7 @@ let imgOK=0,imgFail=0;
 function buildGeo(t,ed,ez){const {x0,z0,size}=tileWorld(t.z,t.x,t.y);const dz=t.z-ez,sc=2**dz;
   const ou=(t.x-(t.x>>dz)*sc)/sc,ov=(t.y-(t.y>>dz)*sc)/sc,su=1/sc;const G=N+1,nv=G*G+4*G;
   const pos=new Float32Array(nv*3),uv=new Float32Array(nv*2),idx=[];const skirt=size*0.03+20;
-  for(let j=0;j<G;j++)for(let i=0;i<G;i++){const X=x0+size*i/N,Z=z0+size*j/N;let h=ed?sampleE(ed,ou+su*i/N,ov+su*j/N):rwyElev;const b=rwyBlend(X,Z);if(b>0)h+=(rwyElev-h)*b;
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++){const X=x0+size*i/N,Z=z0+size*j/N;const h=flat(X,Z,ed?sampleE(ed,ou+su*i/N,ov+su*j/N):baseElev);
     const n=j*G+i;pos[n*3]=X-x0;pos[n*3+1]=h;pos[n*3+2]=Z-z0;uv[n*2]=i/N;uv[n*2+1]=1-j/N;}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*G+i,b=a+G,c=a+1,d=b+1;idx.push(a,b,c,b,d,c);}
   let base=G*G;for(const [ax,fix] of [[0,0],[0,N],[1,0],[1,N]]){for(let k=0;k<G;k++){const i=ax?fix:k,j=ax?k:fix,s=j*G+i,n=base+k;
@@ -200,14 +212,13 @@ function evict(){if(tiles.size<700)return;const arr=[...tiles.values()].filter(t
   for(const t of arr.slice(0,200)){if(t.mesh){terrain.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.dispose();}t.tex&&t.tex.dispose();t.dead=true;tiles.delete(t.k);}}
 
 // ================= 3D pista =================
-const runway=new THREE.Group();scene.add(runway);
+
 function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;
   if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}return t;}
 function flatQuad(c0,c1,a0,a1,y){const g=new THREE.PlaneGeometry(c1-c0,a1-a0);g.rotateX(-PI/2);g.translate((c0+c1)/2,y,-(a0+a1)/2);return g;}
-function buildRunway(){
-  while(runway.children.length)runway.remove(runway.children[0]);
-  runway.position.set(RA.x,rwyElev,RA.z);runway.rotation.y=-RHDG;
-  const L=RLEN,WID=45;
+function buildRunway(r){const runway=new THREE.Group();
+  runway.position.set(r.A.x,r.el,r.A.z);runway.rotation.y=-r.hdg;
+  const L=r.len,WID=r.w;
   const asph=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#3d3f42';g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;
     for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*34;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}g.putImageData(id,0,0);
     for(let i=0;i<14;i++){g.strokeStyle=`rgba(20,20,20,${.12+Math.random()*.15})`;g.lineWidth=1+Math.random()*2;g.beginPath();let x=Math.random()*w;g.moveTo(x,0);g.bezierCurveTo(x+Math.random()*40-20,h*.3,x+Math.random()*40-20,h*.7,x+Math.random()*40-20,h);g.stroke();}
@@ -232,14 +243,14 @@ function buildRunway(){
   runway.add(new THREE.Mesh(mergeGeometries(mk),white));
   // brojevi
   const num=(txt)=>canvasTex(256,512,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#f4f4f0';g.font='800 470px "Barlow Condensed",Arial Narrow,sans-serif';g.textAlign='center';g.textBaseline='middle';const sc=Math.min(1,(w*.92)/g.measureText(txt).width);g.save();g.translate(w/2,h/2+20);g.scale(sc,1);g.fillText(txt,0,0);g.restore();});
-  const nm=(txt,a,flip)=>{const g=new THREE.PlaneGeometry(16,30);g.rotateX(-PI/2);if(flip)g.rotateY(PI);g.translate(0,Y,-a);runway.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:num(txt),transparent:true,depthWrite:false,roughness:.7})));};
-  nm('12',58,false);nm('30',L-58,true);
+  const nm=(txt,a,flip)=>{const g=new THREE.PlaneGeometry(txt.length>2?20:16,30);g.rotateX(-PI/2);if(flip)g.rotateY(PI);g.translate(0,Y,-a);runway.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:num(txt),transparent:true,depthWrite:false,roughness:.7})));};
+  nm(r.ap.li,58,false);nm(r.ap.hi,L-58,true);
   // svjetla
   const lights=(color,pts,size)=>{const m=new THREE.InstancedMesh(new THREE.BoxGeometry(size,size*.6,size),new THREE.MeshBasicMaterial({color}),pts.length);
     const o=new THREE.Object3D();pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.updateMatrix();m.setMatrixAt(i,o.matrix);});runway.add(m);};
   const edge=[];for(let a=0;a<=L;a+=60){edge.push([-WID/2-1.5,.5,-a],[WID/2+1.5,.5,-a]);}lights(0xfff3c4,edge,.45);
   const thr=[],end=[];for(let c=-WID/2;c<=WID/2;c+=3){thr.push([c,.5,2]);end.push([c,.5,-L-2]);}lights(0x30ff60,thr,.5);lights(0xff3030,end,.5);
-  const hAt=(c,a)=>{const X=RA.x+RDIR.x*a+RPERP.x*c,Z=RA.z+RDIR.z*a+RPERP.z*c;return groundH(X,Z)-rwyElev;};
+  const hAt=(c,a)=>{const X=r.A.x+r.dir.x*a+r.perp.x*c,Z=r.A.z+r.dir.z*a+r.perp.z*c;return groundH(X,Z)-r.el;};
   const app=[],post=[];for(let a=30;a<=900;a+=30){const n=a===300?13:(a===150||a===450||a===600)?5:3;const g0=hAt(0,-a),h=Math.max(g0,0)+1.4;
     for(let k=0;k<n;k++){const c=(k-(n-1)/2)*(a===300?2.5:1.2);app.push([c,h,a]);}post.push([a,g0,h]);}
   lights(0xfff8e0,app,.55);
@@ -252,6 +263,7 @@ function buildRunway(){
   const sockT=canvasTex(64,16,(g,w,h)=>{for(let i=0;i<5;i++){g.fillStyle=i%2?'#ffffff':'#ff6a13';g.fillRect(i*w/5,0,w/5,h);}});
   const sock=new THREE.Mesh(new THREE.CylinderGeometry(.25,.5,3.4,14,1,true),new THREE.MeshStandardMaterial({map:sockT,side:THREE.DoubleSide}));sock.rotation.z=PI/2-.15;sock.position.set(1.8,6.7,0);ws.add(sock);
   ws.position.set(-WID/2-60,0,-260);ws.rotation.y=.9;runway.add(ws);
+  return runway;
 }
 
 // ================= avioni =================
@@ -501,119 +513,186 @@ $('prev').onclick=()=>pick(sel-1);$('next').onclick=()=>pick(sel+1);
 let swX=null;renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='menu')swX=e.clientX;});
 renderer.domElement.addEventListener('pointerup',e=>{if(mode==='menu'&&swX!==null){const d=e.clientX-swX;if(Math.abs(d)>50)pick(sel+(d<0?1:-1));}swX=null;});
 
-const START=W(18.3171,43.8300);START.x+=RDIR.x*80;START.z+=RDIR.z*80;
-let S=newState(START.x,rwyElev+3,START.z,RHDG),camQ=new THREE.Quaternion(),firstAir=false,msgState='',orbit=0;
-function resetState(){S=newState(START.x,groundH(START.x,START.z)+(P.gh||3),START.z,RHDG);camQ.copy(S.quat);firstAir=false;msgState='';}
+// ================= ruta =================
+let dep=null,dst=null,depR=null,dstR=null,startInfo={x:0,z:0,hdg:0,rw:''},flightT=0,ts=1,apOn=false,apAlt=0,apHdg=0;
+let S=newState(0,500,0,0),camQ=new THREE.Quaternion(),firstAir=false,msgState='',orbit=0;
+const rwGroup=new THREE.Group();scene.add(rwGroup);
+const selF=$('from'),selT=$('to');
+selT.add(new Option('Slobodan let (bez odredišta)','-'));
+APT.forEach((a,i)=>{selF.add(new Option(`${a.n} (${a.iata})`,String(i)));selT.add(new Option(`${a.n} (${a.iata})`,String(i)));});
+let rs={f:'0',t:String(APT.findIndex(a=>a.icao==='LOWW'))};try{const v=JSON.parse(localStorage.getItem('avion-ruta'));if(v&&APT[+v.f])rs=v;}catch(e){}
+selF.value=rs.f;selT.value=rs.t;
+function hav(a,b){const dl=(b.lat-a.lat)*D2R,dn=(b.lon-a.lon)*D2R,x=Math.sin(dl/2)**2+Math.cos(a.lat*D2R)*Math.cos(b.lat*D2R)*Math.sin(dn/2)**2;return 2*6371*Math.asin(Math.sqrt(x));}
+const aLL=a=>({lat:(a.le[0]+a.he[0])/2,lon:(a.le[1]+a.he[1])/2});
+const rC=r=>({x:(r.A.x+r.B.x)/2,z:(r.A.z+r.B.z)/2});
+function clearTerrain(){for(const t of tiles.values()){t.dead=true;if(t.mesh){terrain.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.dispose();}t.tex&&t.tex.dispose();}tiles.clear();drawn=[];}
+function buildRunways(){while(rwGroup.children.length){const c=rwGroup.children[0];rwGroup.remove(c);disposeObj(c);}for(const r of RWYS)rwGroup.add(buildRunway(r));}
+let routeGen=0;
+function setupRoute(){const gen=++routeGen;
+  dep=APT[+selF.value];dst=selT.value==='-'?null:APT[+selT.value];if(dst===dep)dst=null;
+  try{localStorage.setItem('avion-ruta',JSON.stringify({f:selF.value,t:selT.value}));}catch(e){}
+  const a=aLL(dep),b=dst?aLL(dst):a;setOrigin((a.lat+b.lat)/2,(a.lon+b.lon)/2);clearTerrain();
+  RWYS=[mkRwy(dep)];if(dst)RWYS.push(mkRwy(dst));depR=RWYS[0];dstR=RWYS[1]||null;baseElev=dep.el;
+  let fromA=true;if(dstR){const c0=rC(depR),c1=rC(dstR),brg=Math.atan2(c1.x-c0.x,-(c1.z-c0.z));fromA=Math.abs(wrapA(depR.hdg-brg))<=Math.abs(wrapA(depR.hdg+PI-brg));}
+  startInfo=fromA?{x:depR.A.x+depR.dir.x*80,z:depR.A.z+depR.dir.z*80,hdg:depR.hdg,rw:dep.li}:{x:depR.B.x-depR.dir.x*80,z:depR.B.z-depR.dir.z*80,hdg:wrapA(depR.hdg+PI),rw:dep.hi};
+  recomputePlaces();buildRunways();resetState();trail.length=0;
+  $('mSub').textContent=dst?`${dep.n} → ${dst.n} · ${Math.round(hav(a,b))} km · polijetanje s piste ${startInfo.rw}`:`${dep.n} · slobodan let · pista ${startInfo.rw}`;
+  const ps=[],near=(x,z)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const t=worldToTile(x+i*2500,z+j*2500,13);ps.push(getElev(13,t.x,t.y).p);}};
+  near(startInfo.x,startInfo.z);if(dstR){const c=rC(dstR);near(c.x,c.z);}
+  Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,8000))]).then(()=>{if(gen!==routeGen)return;buildRunways();if(mode==='menu')resetState();
+    ready=true;$('fly').disabled=false;$('fly').textContent='LETI';});}
+selF.onchange=selT.onchange=()=>{if(mode==='menu')setupRoute();};
+function resetState(){S=newState(startInfo.x,groundH(startInfo.x,startInfo.z)+(P.gh||3),startInfo.z,startInfo.hdg);camQ.copy(S.quat);firstAir=false;msgState='';flightT=0;}
+function setAP(v){if(v&&(S.onGround||mode!=='fly')){setHint('Autopilot radi samo u zraku',3);v=false;}
+  apOn=v;$('bAP').classList.toggle('on',v);
+  if(v){apAlt=Math.max(S.pos.y,groundH(S.pos.x,S.pos.z)+600);_f.set(0,0,-1).applyQuaternion(S.quat);apHdg=Math.atan2(_f.x,-_f.z);
+    setHint(dst?`Autopilot: drži ${Math.round(apAlt*3.281/100)*100} ft i vodi prema ${dst.n}. Strelice ga isključuju.`:`Autopilot: drži visinu i kurs. Strelice ga isključuju.`,5);}}
+$('bAP').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setAP(!apOn);});
+const TS=[1,2,4,8,16];
+$('bTs').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ts=TS[(TS.indexOf(ts)+1)%TS.length];$('bTs').textContent='×'+ts;$('bTs').classList.toggle('on',ts>1);});
+const fmtT=sec=>{const m=Math.floor(sec/60);return m>=60?`${Math.floor(m/60)} h ${m%60} min`:`${m} min ${Math.round(sec%60)} s`;};
+function showEnd(t,why){$('endT').textContent=t;$('why').textContent=why;$('crash').classList.remove('hide');}
 async function startFlight(){if(!ready)return;
   try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape');}catch(e){}
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
-  resetState();setGas(false);camMode=0;mode='fly';trail.length=0;flyT0=now;mmBig=false;mm.classList.remove('big');$('menu').classList.add('hide');$('crash').classList.add('hide');$('hud').classList.remove('hide');
-  $('vName').textContent=P.type.toUpperCase();setHint('Pritisni GAS da kreneš',6);}
+  resetState();setGas(false);setAP(false);camMode=0;mode='fly';trail.length=0;flyT0=now;mmBig=false;mm.classList.remove('big');
+  $('menu').classList.add('hide');$('crash').classList.add('hide');$('hud').classList.remove('hide');
+  $('vName').textContent=P.type.toUpperCase();setHint(dst?`Let za ${dst.n}. Pritisni GAS da kreneš`:'Pritisni GAS da kreneš',6);}
 $('fly').onclick=startFlight;$('again').onclick=startFlight;
-$('change').onclick=()=>{mode='menu';resetState();$('crash').classList.add('hide');$('hud').classList.add('hide');$('menu').classList.remove('hide');};
+$('change').onclick=()=>{mode='menu';setAP(false);resetState();$('crash').classList.add('hide');$('hud').classList.add('hide');$('menu').classList.remove('hide');};
 
-// početno učitavanje
-(async()=>{try{await document.fonts.load('800 40px "Barlow Condensed"');}catch(e){}
-  pick(sel);
-  const ps=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const t=worldToTile(START.x+RDIR.x*1300+a*2500,START.z+RDIR.z*1300+b*2500,13);ps.push(getElev(13,t.x,t.y).p);}
-  const r7=worldToTile(START.x,START.z,7);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)ps.push(getElev(7,r7.x+a,r7.y+b).p);
-  await Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,9000))]);
-  let sum=0,n=0;for(let k=.1;k<=.9;k+=.1){const h=rawHeight(RA.x+rdx*k,RA.z+rdz*k);if(h!==null){sum+=h;n++;}}if(n)rwyElev=sum/n;
-  buildRunway();resetState();ready=true;$('fly').disabled=false;$('fly').textContent='LETI';})();
-
-// ================= mjesta, karta, natpisi =================
+// ================= mjesta, natpisi, karta =================
 const PLACES=[['Sarajevo',43.8563,18.4131,1],['Goražde',43.6676,18.9757,1],['Zenica',44.2034,17.9077,1],['Mostar',43.3438,17.8078,1],['Konjic',43.6519,17.9611,0],
- ['Visoko',43.9889,18.1781,0],['Foča',43.5065,18.7786,0],['Pale',43.8169,18.5694,0],['Tuzla',44.5384,18.6763,1],['Travnik',44.2264,17.6658,0],['Jablanica',43.6600,17.7600,0],
- ['Višegrad',43.7825,19.2917,0],['Kiseljak',43.9425,18.0786,0],['Hadžići',43.8228,18.2014,0],['Ilijaš',43.9506,18.2717,0],['Rogatica',43.8000,19.0028,0],['Kakanj',44.1286,18.1194,0],
- ['Bjelašnica 2067 m',43.7133,18.2667,2],['Igman 1502 m',43.7500,18.2700,2],['Jahorina 1916 m',43.7333,18.5667,2],['Treskavica 2088 m',43.5953,18.3625,2],
- ['Trebević 1627 m',43.8350,18.4417,2],['Prenj 2155 m',43.5519,17.8757,2],['Maglić 2386 m',43.2836,18.7317,2]].map(a=>({n:a[0],t:a[3],...W(a[2],a[1])}));
-// 3D natpisi
-const labels=PLACES.map(pl=>{const peak=pl.t===2;const tex=canvasTex(512,96,(g,w,h)=>{g.font=`700 ${pl.t===1?54:44}px ${FONT}`;const tw=Math.min(w-40,g.measureText(pl.n).width);
-  g.fillStyle='rgba(6,16,28,.6)';g.beginPath();g.roundRect(w/2-tw/2-20,10,tw+40,h-20,(h-20)/2);g.fill();g.fillStyle=peak?'#ffe2a8':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(pl.n,w/2,h/2+2,w-40);});
+ ['Visoko',43.9889,18.1781,0],['Foča',43.5065,18.7786,0],['Pale',43.8169,18.5694,0],['Tuzla',44.5384,18.6763,1],['Travnik',44.2264,17.6658,0],['Jablanica',43.66,17.76,0],
+ ['Višegrad',43.7825,19.2917,0],['Kiseljak',43.9425,18.0786,0],['Hadžići',43.8228,18.2014,0],['Ilijaš',43.9506,18.2717,0],['Rogatica',43.80,19.0028,0],['Kakanj',44.1286,18.1194,0],
+ ['Banja Luka',44.7722,17.1910,1],['Bihać',44.8169,15.8708,1],['Brčko',44.8728,18.8106,1],['Bijeljina',44.7569,19.2142,1],['Doboj',44.7319,18.0847,0],['Livno',43.8269,17.0075,0],['Trebinje',42.7117,18.3436,0],
+ ['Zagreb',45.8150,15.9819,1],['Split',43.5081,16.4402,1],['Dubrovnik',42.6507,18.0944,1],['Beograd',44.8125,20.4612,1],['Novi Sad',45.2671,19.8335,1],['Podgorica',42.4304,19.2594,1],
+ ['Ljubljana',46.0569,14.5058,1],['Beč',48.2082,16.3738,1],['Budimpešta',47.4979,19.0402,1],['Graz',47.0707,15.4395,1],['Salzburg',47.8095,13.0550,1],['München',48.1351,11.5820,1],
+ ['Bjelašnica 2067 m',43.7133,18.2667,2],['Igman 1502 m',43.75,18.27,2],['Jahorina 1916 m',43.7333,18.5667,2],['Treskavica 2088 m',43.5953,18.3625,2],
+ ['Trebević 1627 m',43.835,18.4417,2],['Prenj 2155 m',43.5519,17.8757,2],['Maglić 2386 m',43.2836,18.7317,2],['Vlašić 1943 m',44.30,17.65,2],['Velebit',44.55,15.20,2],
+ ['Triglav 2864 m',46.3783,13.8369,2],['Grossglockner 3798 m',47.0742,12.6947,2],['Durmitor 2523 m',43.1272,19.0303,2]].map(a=>({n:a[0],lat:a[1],lon:a[2],t:a[3],x:0,z:0}));
+APT.forEach(a=>{const c=aLL(a);PLACES.push({n:'✈ '+a.n+' '+a.iata,lat:c.lat,lon:c.lon,t:3,x:0,z:0});});
+function recomputePlaces(){for(const pl of PLACES){const w=W(pl.lon,pl.lat);pl.x=w.x;pl.z=w.z;}}
+const labels=PLACES.map(pl=>{const tex=canvasTex(512,96,(g,w,h)=>{g.font=`700 ${pl.t===1?54:44}px ${FONT}`;const tw=Math.min(w-40,g.measureText(pl.n).width);
+  g.fillStyle=pl.t===3?'rgba(10,60,120,.75)':'rgba(6,16,28,.6)';g.beginPath();g.roundRect(w/2-tw/2-20,10,tw+40,h-20,(h-20)/2);g.fill();g.fillStyle=pl.t===2?'#ffe2a8':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(pl.n,w/2,h/2+2,w-40);});
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
   const sc=pl.t===1?.06:.048;sp.scale.set(sc*512/96,sc,1);sp.renderOrder=20;sp.visible=false;scene.add(sp);return{sp,pl};});
-function updLabels(){for(const {sp,pl} of labels){const h=rawHeight(pl.x,pl.z);sp.position.set(pl.x,(h??600)+(pl.t===2?80:150),pl.z);
-  const d=camera.position.distanceTo(sp.position),maxD=pl.t===1?26000:pl.t===2?20000:12000;sp.visible=mode!=='menu'&&d<maxD&&d>500;sp.material.opacity=clamp(1.5-d/maxD*1.3,.25,1);}}
+function updLabels(){for(const {sp,pl} of labels){const h=rawHeight(pl.x,pl.z);sp.position.set(pl.x,(h??400)+(pl.t===2?80:150),pl.z);
+  const d=camera.position.distanceTo(sp.position),maxD=pl.t===1?30000:pl.t===2?22000:pl.t===3?25000:12000;
+  sp.visible=mode!=='menu'&&d<maxD&&d>500&&!(pl.t===3&&dst&&pl.n.endsWith(dst.iata));sp.material.opacity=clamp(1.5-d/maxD*1.3,.25,1);}}
+// oznaka odredišta (uvijek vidljiva)
+const dCan=document.createElement('canvas');dCan.width=640;dCan.height=96;const dTex=new THREE.CanvasTexture(dCan);dTex.colorSpace=THREE.SRGBColorSpace;
+const dSp=new THREE.Sprite(new THREE.SpriteMaterial({map:dTex,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+dSp.scale.set(.062*640/96,.062,1);dSp.renderOrder=21;dSp.visible=false;scene.add(dSp);
+function drawDest(txt){const g=dCan.getContext('2d');g.clearRect(0,0,640,96);g.font=`700 46px ${FONT}`;const tw=Math.min(600,g.measureText(txt).width);
+  g.fillStyle='rgba(205,30,150,.88)';g.beginPath();g.roundRect(320-tw/2-20,10,tw+40,76,38);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,320,50,600);dTex.needsUpdate=true;}
 // mini karta
 const mm=document.getElementById('mm'),mctx=mm.getContext('2d');let mmBig=false;const trail=[];let trT=0;
 mm.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();mmBig=!mmBig;mm.classList.toggle('big',mmBig);});
 const mmT=new Map();
-function mmImg(z,x,y){const k=z+'/'+x+'/'+y;let e=mmT.get(k);if(!e){e={img:null};mmT.set(k,e);
-  if(mmT.size>260){for(const [kk,v] of mmT){if(now-(v.used||0)>5){mmT.delete(kk);}if(mmT.size<200)break;}}
+function mmImg(z,x,y){const k=z+'/'+x+'/'+y;let e=mmT.get(k);if(!e){e={img:null,used:now};mmT.set(k,e);
+  if(mmT.size>300){for(const [kk,v] of mmT){if(now-v.used>5)mmT.delete(kk);if(mmT.size<220)break;}}
   loadImg(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`).then(im=>{e.img=im;}).catch(()=>{});}
   e.used=now;return e.img;}
 function drawMap(hdg){const dpr=Math.min(2,devicePixelRatio),cw=mm.clientWidth,ch=mm.clientHeight;if(!cw)return;
   if(mm.width!==Math.round(cw*dpr)){mm.width=Math.round(cw*dpr);mm.height=Math.round(ch*dpr);}
   const g=mctx;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#24384a';g.fillRect(0,0,cw,ch);
   const px=S.pos.x,pz=S.pos.z,agl=Math.max(0,S.pos.y-groundH(px,pz));
-  const range=clamp(2500+agl*5+S.V*12,2500,60000)*(mmBig?2.4:1),rad=Math.min(cw,ch)/2,mpp=range/rad,rot=mmBig?0:hdg;
-  const z=clamp(Math.round(Math.log2(40075016*K/(mpp*256))),4,17),rr=range*1.45;
+  let range=clamp(2500+agl*5+S.V*12,2500,60000);
+  if(mmBig){range*=2.4;if(dstR){const c=rC(dstR);range=Math.max(range,Math.hypot(c.x-px,c.z-pz)*1.15);}range=Math.min(range,900000);}
+  const rad=Math.min(cw,ch)/2,mpp=range/rad,rot=mmBig?0:hdg;
+  const z=clamp(Math.round(Math.log2(40075016*K/(mpp*256))),3,17),rr=range*1.45;
   g.save();g.translate(cw/2,ch/2);g.rotate(-rot);
-  for(const lz of [z-2,z]){if(lz<3)continue;const a=worldToTile(px-rr,pz-rr,lz),b=worldToTile(px+rr,pz+rr,lz);if((b.x-a.x+1)*(b.y-a.y+1)>100)continue;
+  for(const lz of [z-2,z]){if(lz<2)continue;const a=worldToTile(px-rr,pz-rr,lz),b=worldToTile(px+rr,pz+rr,lz);if((b.x-a.x+1)*(b.y-a.y+1)>100)continue;
     for(let x=a.x;x<=b.x;x++)for(let y=a.y;y<=b.y;y++){const im=mmImg(lz,x,y);if(im){const w=tileWorld(lz,x,y);g.drawImage(im,(w.x0-px)/mpp,(w.z0-pz)/mpp,w.size/mpp+.6,w.size/mpp+.6);}}}
-  g.strokeStyle='#ffd166';g.lineWidth=Math.max(2.5,45/mpp);g.lineCap='round';g.beginPath();g.moveTo((RA.x-px)/mpp,(RA.z-pz)/mpp);g.lineTo((RB.x-px)/mpp,(RB.z-pz)/mpp);g.stroke();
+  if(dstR){const c0=rC(depR),c1=rC(dstR);g.strokeStyle='rgba(255,80,210,.95)';g.lineWidth=2.5;g.setLineDash([8,6]);g.beginPath();g.moveTo((c0.x-px)/mpp,(c0.z-pz)/mpp);g.lineTo((c1.x-px)/mpp,(c1.z-pz)/mpp);g.stroke();g.setLineDash([]);}
+  for(const r of RWYS){g.strokeStyle=r===dstR?'#ff6ad5':'#ffd166';g.lineWidth=Math.max(3,r.w/mpp);g.lineCap='round';g.beginPath();g.moveTo((r.A.x-px)/mpp,(r.A.z-pz)/mpp);g.lineTo((r.B.x-px)/mpp,(r.B.z-pz)/mpp);g.stroke();}
   if(trail.length>1){g.strokeStyle='rgba(255,90,90,.9)';g.lineWidth=2;g.beginPath();trail.forEach((q,i)=>{const X=(q[0]-px)/mpp,Y=(q[1]-pz)/mpp;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.lineTo(0,0);g.stroke();}
   g.restore();
   const c=Math.cos(-rot),sn=Math.sin(-rot);g.textAlign='center';g.textBaseline='bottom';
-  for(const pl of PLACES){const dx=(pl.x-px)/mpp,dy=(pl.z-pz)/mpp,X=cw/2+dx*c-dy*sn,Y=ch/2+dx*sn+dy*c;if(X<4||X>cw-4||Y<10||Y>ch-4)continue;
-    if(!mmBig&&pl.t===0&&range>15000)continue;
-    g.fillStyle=pl.t===2?'#ffe2a8':'#fff';g.beginPath();if(pl.t===2){g.moveTo(X,Y-5);g.lineTo(X+4,Y+2);g.lineTo(X-4,Y+2);}else g.arc(X,Y,2.5,0,2*PI);g.fill();
-    g.font=`${pl.t===1?700:600} ${mmBig?14:11}px ${FONT}`;g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';const nm=mmBig?pl.n:pl.n.replace(/ \d+ m$/,'');g.strokeText(nm,X,Y-4);g.fillText(nm,X,Y-4);}
+  for(const pl of PLACES){if(pl.t===3&&!mmBig)continue;const dx=(pl.x-px)/mpp,dy=(pl.z-pz)/mpp,X=cw/2+dx*c-dy*sn,Y=ch/2+dx*sn+dy*c;if(X<4||X>cw-4||Y<12||Y>ch-4)continue;
+    if(pl.t===0&&range>(mmBig?60000:15000))continue;if(pl.t===2&&range>(mmBig?150000:40000))continue;
+    g.fillStyle=pl.t===2?'#ffe2a8':pl.t===3?'#9fd4ff':'#fff';g.beginPath();if(pl.t===2){g.moveTo(X,Y-5);g.lineTo(X+4,Y+2);g.lineTo(X-4,Y+2);}else g.arc(X,Y,2.5,0,2*PI);g.fill();
+    g.font=`${pl.t===1?700:600} ${mmBig?14:11}px ${FONT}`;g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';const nm=pl.t===3?pl.n.replace(/^✈ .* (\w+)$/,'✈ $1'):(mmBig?pl.n:pl.n.replace(/ \d+ m$/,''));g.strokeText(nm,X,Y-4);g.fillText(nm,X,Y-4);}
   g.save();g.translate(cw/2,ch/2);g.rotate(hdg-rot);const s=mmBig?1.4:1;g.scale(s,s);g.fillStyle='#ffd166';g.strokeStyle='#10202f';g.lineWidth=1.5;g.beginPath();
   g.moveTo(0,-11);g.lineTo(2,-4);g.lineTo(10,1);g.lineTo(10,3);g.lineTo(2,1);g.lineTo(1.5,7);g.lineTo(4,9);g.lineTo(4,10.5);g.lineTo(0,9.5);g.lineTo(-4,10.5);g.lineTo(-4,9);g.lineTo(-1.5,7);g.lineTo(-2,1);g.lineTo(-10,3);g.lineTo(-10,1);g.lineTo(-2,-4);g.closePath();g.fill();g.stroke();g.restore();
   const nr=rad-9;g.font=`700 ${mmBig?15:11}px ${FONT}`;g.textBaseline='middle';g.fillStyle='#ff5a5a';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.7)';
   const NX=cw/2+Math.sin(-rot)*nr,NY=ch/2-Math.cos(-rot)*nr;g.strokeText('S',NX,NY);g.fillText('S',NX,NY);
-  if(mmBig){g.textAlign='left';g.fillStyle='#fff';g.font=`600 14px ${FONT}`;const km=(range*2/1000);g.strokeText(`Širina karte ${km<10?km.toFixed(1):Math.round(km)} km · dodirni za zatvaranje`,10,ch-12);g.fillText(`Širina karte ${km<10?km.toFixed(1):Math.round(km)} km · dodirni za zatvaranje`,10,ch-12);}}
+  if(mmBig){g.textAlign='left';g.fillStyle='#fff';g.font=`600 14px ${FONT}`;const km=range*2/1000,tx=`Širina karte ${km<10?km.toFixed(1):Math.round(km)} km · dodirni za zatvaranje`;g.strokeText(tx,10,ch-12);g.fillText(tx,10,ch-12);}}
 
 setInterval(()=>{const el=document.getElementById('stat');if(!el)return;
   const sat=imgOK>0?'✓ učitan'+(src2?' (rezervni izvor)':''):(imgFail>3?'✗ blokiran':'…'),rel=demOK>0?'✓ učitan':(elev.size>3&&[...elev.values()].every(e=>!e.data)?'✗ blokiran':'…');
-  el.textContent=`Satelitski snimci: ${sat} · Reljef: ${rel}`+((imgOK===0&&imgFail>3)?' · otvori preko https://maestrotti.github.io/let-avion/':'');},1000);
+  el.textContent=`Satelitski snimci: ${sat} · Reljef: ${rel}`;},1000);
+
+// ================= početak =================
+(async()=>{try{await document.fonts.load('800 40px "Barlow Condensed"');}catch(e){}pick(sel);setupRoute();})();
+
 // ================= petlja =================
 const camPos=new THREE.Vector3(),look=new THREE.Vector3(),tmp=new THREE.Vector3(),upv=new THREE.Vector3();
-let last=performance.now(),hudT=0,evT=0,elT=0,lbT=0,mmF=0,imgWarned=false,flyT0=0;
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;now=t/1000;
+let last=performance.now(),hudT=0,evT=0,elT=0,lbT=0,mmF=0,imgWarned=false,flyT0=0,dstT=0;
+function apInputs(dt){_f.set(0,0,-1).applyQuaternion(S.quat);const hdg=Math.atan2(_f.x,-_f.z);let tb=apHdg;
+  if(dstR){const c=rC(dstR);tb=Math.atan2(c.x-S.pos.x,-(c.z-S.pos.z));}
+  const wr=clamp(wrapA(tb-hdg)*2,-.45,.45),wp=clamp((clamp((apAlt-S.pos.y)*.04,-12,12)-S.vel.y)*.06,-.6,.6);
+  inp.roll+=(wr-inp.roll)*Math.min(1,dt*3.5);inp.pitch+=(wp-inp.pitch)*Math.min(1,dt*5);}
+function frame(t){requestAnimationFrame(frame);const rdt=Math.min(.1,(t-last)/1000);last=t;now=t/1000;
   const kr=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),kp=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
-  const wr=clamp(hold.R-hold.L+kr,-1,1),wp=clamp((hold.U-hold.D)*.8+kp,-1,1);inp.gas=gasOn;
-  inp.roll+=(wr-inp.roll)*Math.min(1,dt*3.5);inp.pitch+=(wp-inp.pitch)*Math.min(1,dt*5);
-  if(mode==='fly'&&!S.crashed){for(let i=0;i<4;i++)physStep(S,inp,dt/4,groundH(S.pos.x,S.pos.z),P);
-    if(S.crashed){mode='crash';$('why').textContent=S.why;setTimeout(()=>{if(mode==='crash')$('crash').classList.remove('hide');},700);}}
+  if(apOn&&(hold.L||hold.R||hold.U||hold.D||kr||kp)){setAP(false);setHint('Autopilot isključen',2);}
+  inp.gas=gasOn;
+  if(!apOn){const wr=clamp(hold.R-hold.L+kr,-1,1),wp=clamp((hold.U-hold.D)*.8+kp,-1,1);inp.roll+=(wr-inp.roll)*Math.min(1,rdt*3.5);inp.pitch+=(wp-inp.pitch)*Math.min(1,rdt*5);}
+  if(mode==='fly'&&!S.crashed){const sdt=rdt*ts,n=Math.min(80,Math.ceil(sdt/.02));
+    for(let i=0;i<n;i++){if(apOn)apInputs(sdt/n);physStep(S,inp,sdt/n,groundH(S.pos.x,S.pos.z),P);if(S.crashed)break;}
+    if(!S.onGround)flightT+=sdt;
+    if(apOn&&S.onGround)setAP(false);
+    if(S.crashed){mode='crash';setAP(false);setTimeout(()=>{if(mode==='crash')showEnd('Udes!',S.why);},700);}
+    else if(S.landed){S.landed=false;S.flown=false;firstAir=false;
+      if(dstR){const c=rC(dstR);if(Math.hypot(S.pos.x-c.x,S.pos.z-c.z)<dstR.len/2+1500){mode='done';setGas(false);showEnd(`Stigli ste: ${dst.n}!`,`Vrijeme leta ${fmtT(flightT)} · ${P.type}`);}
+        else setHint(`Sletio si, ali ovo nije ${dst.n}. Pritisni GAS za nastavak.`,7);}
+      else setHint('Uspješno slijetanje! Pritisni GAS za novi let',8);}
+    trT+=sdt;if(trT>2){trT=0;trail.push([S.pos.x,S.pos.z]);if(trail.length>3000)trail.shift();}}
   plane.position.copy(S.pos);plane.quaternion.copy(S.quat);plane.visible=!(mode==='fly'&&camMode===1);
   if(gear)gear.visible=S.gear;
   if(navL.length){navL[0].visible=(t/1000)%1.2<.08;navL[1].visible=navL[2].visible=(t/1000+.6)%1.2<.1;}
-  const gh=groundH(S.pos.x,S.pos.z),agl=S.pos.y-gh;tmp.set(0,0,-1).applyQuaternion(S.quat);
-  shadow.position.set(S.pos.x,gh+.35,S.pos.z);shadow.rotation.set(-PI/2,0,-Math.atan2(tmp.x,-tmp.z));
+  const gh=groundH(S.pos.x,S.pos.z),agl=S.pos.y-gh;tmp.set(0,0,-1).applyQuaternion(S.quat);const hdg=Math.atan2(tmp.x,-tmp.z);
+  shadow.position.set(S.pos.x,gh+.35,S.pos.z);shadow.rotation.set(-PI/2,0,-hdg);
   shadow.material.opacity=clamp(1-agl/(P.L*6),0,1);shadow.visible=agl<P.L*6;
   const back=P.L*1.15+P.span*.35,upk=P.L*.17;
-  if(mode==='menu'){orbit+=dt*.12;const d=(P.L*.62+P.span*.38)*(innerWidth<innerHeight?1.6:1);camera.position.set(S.pos.x+Math.sin(orbit+RHDG+2.2)*d,S.pos.y+P.L*.09+1,S.pos.z-Math.cos(orbit+RHDG+2.2)*d);
+  if(mode==='menu'){orbit+=rdt*.12;const d=(P.L*.62+P.span*.38)*(innerWidth<innerHeight?1.6:1),ang=orbit+startInfo.hdg+2.2;
+    camera.position.set(S.pos.x+Math.sin(ang)*d,S.pos.y+P.L*.09+1,S.pos.z-Math.cos(ang)*d);
     camera.setViewOffset(innerWidth,innerHeight,-innerWidth*.17,innerHeight*.04,innerWidth,innerHeight);
     camera.up.set(0,1,0);camera.lookAt(S.pos.x,S.pos.y+P.R*.3,S.pos.z);camera.near=.5;}
-  else if(camMode===0||mode==='crash'){camera.clearViewOffset();camQ.slerp(S.quat,1-Math.exp(-dt*3.5));camPos.set(0,upk,back).applyQuaternion(camQ).add(S.pos);
+  else if(camMode===0||mode!=='fly'){camera.clearViewOffset();camQ.slerp(S.quat,1-Math.exp(-rdt*3.5));camPos.set(0,upk,back).applyQuaternion(camQ).add(S.pos);
     const cg=groundH(camPos.x,camPos.z)+2;if(camPos.y<cg)camPos.y=cg;camera.position.copy(camPos);
     upv.set(0,1,0).applyQuaternion(camQ).lerp(AY,.35).normalize();camera.up.copy(upv);look.set(0,P.R,-P.L*.6).applyQuaternion(S.quat).add(S.pos);camera.lookAt(look);camera.near=.5;}
   else{camera.clearViewOffset();camera.position.set(0,P.ck[1],P.ck[0]).applyQuaternion(S.quat).add(S.pos);camera.quaternion.copy(S.quat);camera.near=.2;}
   camera.updateProjectionMatrix();sky.position.copy(camera.position);
   gEst=groundH(camera.position.x,camera.position.z);scene.fog.density=2.2e-5/(1+Math.max(0,camera.position.y-gEst)/2500);
   sun.position.copy(S.pos).add(tmp.set(-4000,8500,3500));sun.target.position.copy(S.pos);
-  updateTerrain(camera.position);evT+=dt;if(evT>2){evT=0;evict();}
-  elT+=dt;if(elT>.5){elT=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const tt=worldToTile(S.pos.x+a*1800,S.pos.z+b*1800,13);getElev(13,tt.x,tt.y);}}
-  if(mode==='fly'){hudT+=dt;if(hudT>.08){hudT=0;
+  updateTerrain(camera.position);evT+=rdt;if(evT>2){evT=0;evict();}
+  elT+=rdt;if(elT>.5){elT=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const tt=worldToTile(S.pos.x+a*1800,S.pos.z+b*1800,13);getElev(13,tt.x,tt.y);}}
+  lbT+=rdt;if(lbT>.25){lbT=0;updLabels();}
+  // odredište
+  let dKm=0,dBrg=0;if(dstR){const c=rC(dstR);dKm=hav(toLL(S.pos.x,S.pos.z),aLL(dst));dBrg=Math.atan2(c.x-S.pos.x,-(c.z-S.pos.z));
+    dSp.visible=mode==='fly'&&dKm>1.5;dSp.position.set(c.x,dstR.el+Math.max(250,dKm*12),c.z);
+    dstT+=rdt;if(dstT>1){dstT=0;drawDest(`✈ ${dst.n} · ${dKm<10?dKm.toFixed(1):Math.round(dKm)} km`);}}else dSp.visible=false;
+  if(mode==='fly'){mmF++;if(mmBig||mmF%2===0)drawMap(hdg);
+    if(!imgWarned&&now-flyT0>12&&imgOK===0&&imgFail>4){imgWarned=true;setHint('Satelitski snimci se ne učitavaju. Otvori igru preko GitHub Pages linka.',10);}
+    hudT+=rdt;if(hudT>.08){hudT=0;
     $('vKt').textContent=Math.round(S.V*1.944)+' kt';$('vKmh').textContent=Math.round(S.V*3.6)+' km/h';
     $('vAlt').textContent=Math.round(S.pos.y*3.281)+' ft';$('vAgl').textContent=Math.round(Math.max(0,agl-(S.gear?P.gh:P.belly)))+' m iznad tla';
     $('vVs').textContent=(S.vel.y>=0?'+':'')+Math.round(S.vel.y*19.685)*10+' ft/min';
-    _f.set(0,0,-1).applyQuaternion(S.quat);$('vHdg').textContent=String(Math.round(((Math.atan2(_f.x,-_f.z)/D2R)+360)%360)).padStart(3,'0')+'°';
-    $('vThr').style.height=Math.round(S.thr*100)+'%';
-    warn.style.display=S.stall?'block':'none';
+    $('vHdg').textContent=String(Math.round(((hdg/D2R)+360)%360)).padStart(3,'0')+'°';
+    if(dstR){const gs=Math.hypot(S.vel.x,S.vel.z),rel=wrapA(dBrg-hdg),mins=gs>20?dKm*1000/gs/60/ts:0;
+      $('vNav').innerHTML=`<b style="transform:rotate(${rel.toFixed(2)}rad)">↑</b> ${dst.n} ${dKm<10?dKm.toFixed(1):Math.round(dKm)} km · ${String(Math.round(((dBrg/D2R)+360)%360)).padStart(3,'0')}°`+(mins?` · ${mins<1?'<1':Math.round(mins)} min`:'');}
+    else $('vNav').textContent=`Vrijeme leta ${fmtT(flightT)}`;
+    $('vThr').style.height=Math.round(S.thr*100)+'%';warn.style.display=S.stall?'block':'none';
     if(S.onGround&&!S.flown&&S.V>P.vlo*.8&&msgState!=='rot'){msgState='rot';setHint('Sada drži ▲ da podigneš nos!',5);}
     if(S.flown&&S.onGround&&gasOn&&msgState!=='td'){msgState='td';setHint('Dodir! Isključi GAS za kočenje',5);}
-    if(!S.onGround&&!firstAir){firstAir=true;setHint('Polijetanje! Trap se uvlači sam iznad 60 m',5);}
-    if(S.landed&&msgState!=='land'){msgState='land';setHint('Uspješno slijetanje! Pritisni GAS za novi let',8);S.landed=false;S.flown=false;firstAir=false;}}
-    hintT-=dt;if(hintT<0)hint.style.opacity=0;}
-  lbT+=dt;if(lbT>.25){lbT=0;updLabels();}
-  if(mode==='fly'){trT+=dt;if(trT>1){trT=0;trail.push([S.pos.x,S.pos.z]);if(trail.length>1500)trail.shift();}
-    mmF++;if(mmBig||mmF%2===0){_f.set(0,0,-1).applyQuaternion(S.quat);drawMap(Math.atan2(_f.x,-_f.z));}
-    if(!imgWarned&&now-flyT0>12&&imgOK===0&&imgFail>4){imgWarned=true;setHint('Satelitski snimci se ne učitavaju. Otvori igru preko GitHub Pages linka (https), ne kao preuzeti fajl.',12);}}
+    if(!S.onGround&&!firstAir){firstAir=true;setHint(dst?'Polijetanje! Na sigurnoj visini uključi AP, a ×8 ubrzava vrijeme':'Polijetanje! Trap se uvlači sam iznad 60 m',6);}
+    if(dstR&&!S.onGround&&dKm<25&&msgState!=='app'){msgState='app';setHint(`${dst.n} je blizu: isključi AP, spusti se i poravnaj s pistom (ružičasta na karti)`,8);if(ts>2){ts=2;$('bTs').textContent='×2';}}}
+    hintT-=rdt;if(hintT<0)hint.style.opacity=0;}
   updAudio(S,t/1000);renderer.render(scene,camera);}
 requestAnimationFrame(frame);
 </script>
+
 </body>
 </html>
