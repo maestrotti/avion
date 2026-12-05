@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1a2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Let iznad Sarajeva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1a2a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:'Barlow Condensed',system-ui,sans-serif;color:#fff}
+canvas{display:block;width:100vw;height:100vh}
+.hide{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.p{position:absolute;background:rgba(6,16,28,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:12px;padding:6px 12px}
+.big{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sm{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.l{font-size:13px;opacity:.75;white-space:nowrap}
+#spd{left:calc(10px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top))}
+#alt{right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));text-align:right}
+#hdg{left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);text-align:center;min-width:80px}
+#thr{left:calc(10px + env(safe-area-inset-left));top:50%;transform:translateY(-50%);width:46px;height:120px;padding:8px 0 6px;text-align:center}
+#thr .tr{position:relative;margin:0 auto;width:12px;height:86px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+#thr .fl{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ffb547,#3ddc84);border-radius:6px}
+#tiltX{right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));width:80px;height:80px;padding:0;border-radius:50%}
+#tilt i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#ffd166;box-shadow:0 0 8px #ffd166}
+#tilt b{position:absolute;inset:50% 8px auto;height:1px;background:rgba(255,255,255,.35)}
+#tilt u{position:absolute;inset:8px auto 8px 50%;width:1px;background:rgba(255,255,255,.35)}
+#warn{position:absolute;left:50%;top:28%;transform:translate(-50%,-50%);font-size:30px;font-weight:800;color:#ff4d4d;letter-spacing:.06em;display:none}
+#hint{position:absolute;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);font-size:18px;font-weight:600;text-align:center;max-width:60vw;transition:opacity .5s}
+#ctl button{position:absolute;pointer-events:auto;border:0;color:#fff;background:rgba(6,16,28,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:50%;width:76px;height:76px;font:700 28px 'Barlow Condensed',system-ui,sans-serif;touch-action:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+#ctl button.on{background:rgba(255,209,102,.85);color:#10202f}
+#bL{left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom))}
+#bR{left:calc(104px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom))}
+#bU{right:calc(124px + env(safe-area-inset-right));bottom:calc(98px + env(safe-area-inset-bottom));width:64px!important;height:64px!important}
+#bD{right:calc(124px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:64px!important;height:64px!important}
+#ctl #bGas{right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));width:98px;height:98px;font-size:24px;line-height:1.05}
+#ctl #bGas.on{background:#3ddc84;color:#06261a}
+#ctl #bCam{left:calc(50% + 60px);top:calc(8px + env(safe-area-inset-top));width:46px;height:46px;font-size:22px}
+#mm{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(112px + env(safe-area-inset-top));width:118px;height:118px;border-radius:50%;pointer-events:auto;touch-action:none;box-shadow:0 0 0 2px rgba(255,255,255,.65),0 4px 14px rgba(0,0,0,.45);background:#24384a}
+#mm.big{right:50%;top:50%;transform:translate(50%,-50%);width:min(84vh,72vw);height:min(84vh,72vw);border-radius:18px;z-index:5}
+#attr{position:fixed;right:6px;bottom:2px;font:10px system-ui,sans-serif;color:rgba(255,255,255,.7);pointer-events:none;text-shadow:0 1px 2px #000}
+
+#menu{position:fixed;inset:0;pointer-events:none}
+#menu>*{pointer-events:auto}
+#mTop{position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));text-shadow:0 2px 8px rgba(0,0,0,.5)}
+#mTop h1{margin:0;font-size:clamp(26px,4.4vw,40px);line-height:1;font-weight:800}
+#mTop div{font-size:16px;opacity:.85}
+#card{position:absolute;left:calc(16px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));width:min(360px,46vw);background:rgba(6,16,28,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:16px;padding:12px 16px 14px}
+#cType{font-size:28px;font-weight:800;line-height:1}
+#cAir{font-size:17px;opacity:.85;margin:2px 0 8px}
+#cSpec{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:15px}
+#cSpec span:nth-child(odd){opacity:.7}
+#dots{display:flex;gap:6px;margin-top:10px}
+#dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}
+#dots i.on{background:#ffd166}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;border:0;background:rgba(6,16,28,.55);color:#fff;font-size:30px;line-height:56px;padding:0;cursor:pointer}
+#prev{left:calc(min(360px,46vw) + 34px + env(safe-area-inset-left))}
+#next{right:calc(16px + env(safe-area-inset-right))}
+#fly{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));border:0;border-radius:40px;padding:14px 34px;font:800 26px 'Barlow Condensed',system-ui,sans-serif;background:#ffd166;color:#10202f;cursor:pointer}
+#fly:disabled{background:rgba(255,255,255,.25);color:#fff}
+#help{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));max-width:min(330px,40vw);font-size:15px;line-height:1.35;text-align:right;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+
+#crash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:16px;flex-direction:column;background:rgba(5,10,20,.6)}
+#crash h2{margin:0;font-size:44px;font-weight:800}
+#crash .r{font-size:19px;opacity:.85}
+#crash .row{display:flex;gap:14px}
+#crash button{border:0;border-radius:40px;padding:12px 26px;font:700 22px 'Barlow Condensed',system-ui,sans-serif;cursor:pointer}
+#again{background:#ffd166;color:#10202f}#change{background:rgba(255,255,255,.2);color:#fff}
+#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#0b1a2a;font-size:24px;font-weight:700;text-align:center;padding:30px;z-index:9}
+#rot svg{width:90px;height:90px;animation:tip 2s ease-in-out infinite}
+@keyframes tip{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="menu">
+  <div id="mTop"><h1>Let iznad Sarajeva</h1><div>Aerodrom Sarajevo · pista 12</div></div>
+  <button class="arr" id="prev" aria-label="Prethodni avion">‹</button>
+  <button class="arr" id="next" aria-label="Sljedeći avion">›</button>
+  <div id="card"><div id="cType"></div><div id="cAir"></div><div id="cSpec"></div><div id="dots"></div></div>
+  <div id="stat" style="position:absolute;left:calc(16px + env(safe-area-inset-left));top:calc(70px + env(safe-area-inset-top));font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.8)"></div>
+  <div id="help">Karta gore desno: dodirni je za veliku kartu · GAS dugme: pritisni = gas uključen, pritisni opet = isključen · ◀ ▶ skretanje · ▲ ▼ nos gore/dolje · ⟳ kamera</div>
+  <button id="fly" disabled>Učitavam…</button>
+</div>
+<div id="hud" class="hide">
+  <div class="p" id="spd"><div class="l">BRZINA</div><div class="big" id="vKt">0</div><div class="l" id="vKmh">0 km/h</div></div>
+  <div class="p" id="hdg"><div class="l" id="vName">KURS</div><div class="sm" id="vHdg">117°</div></div>
+  <div class="p" id="alt"><div class="l">VISINA</div><div class="big" id="vAlt">0</div><div class="l" id="vAgl">0 m iznad tla</div><div class="l" id="vVs">0 ft/min</div></div>
+  <div class="p" id="thr"><div class="tr"><div class="fl" id="vThr"></div></div><div class="l" style="margin-top:4px">GAS</div></div>
+  <div id="ctl"><button id="bL" aria-label="Lijevo">◀</button><button id="bR" aria-label="Desno">▶</button><button id="bU" aria-label="Nos gore">▲</button><button id="bD" aria-label="Nos dolje">▼</button><button id="bGas">GAS<br><small>ISKLJ.</small></button><button id="bCam" aria-label="Kamera">⟳</button></div>
+  <canvas id="mm"></canvas>
+  <div id="warn">STALL</div>
+  <div id="hint"></div>
+</div>
+<div id="crash" class="hide"><h2>Udes!</h2><div class="r" id="why"></div><div class="row"><button id="again">Ponovi let</button><button id="change">Promijeni avion</button></div></div>
+<div id="rot"><svg viewBox="0 0 100 100" fill="none" stroke="#ffd166" stroke-width="6"><rect x="30" y="10" width="40" height="80" rx="8"/><circle cx="50" cy="80" r="3" fill="#ffd166"/></svg>Okreni mobitel položeno (landscape)</div>
+<div id="attr">Snimci © Esri, Maxar, Earthstar Geographics · Reljef © Mapzen / AWS Terrain Tiles</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+// ================= geo =================
+const R=6378137,PI=Math.PI,D2R=PI/180;
+const LAT0=43.8246,LON0=18.3315,K=Math.cos(LAT0*D2R);
+const mercX=lon=>R*lon*D2R,mercY=lat=>R*Math.log(Math.tan(PI/4+lat*D2R/2));
+const MX0=mercX(LON0),MY0=mercY(LAT0);
+const W=(lon,lat)=>({x:(mercX(lon)-MX0)*K,z:-(mercY(lat)-MY0)*K});
+const span=z=>2*PI*R/2**z;
+function tileWorld(z,x,y){const S=span(z);return{x0:(-PI*R+x*S-MX0)*K,z0:-(PI*R-y*S-MY0)*K,size:S*K};}
+function worldToTile(X,Z,z){const S=span(z);const fx=(X/K+MX0+PI*R)/S,fy=(PI*R-(-Z/K+MY0))/S;const x=Math.floor(fx),y=Math.floor(fy);return{x,y,u:fx-x,v:fy-y};}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+
+// ================= pista 12/30 =================
+const RA=W(18.3171,43.8300),RB=W(18.3459,43.8192);
+const rdx=RB.x-RA.x,rdz=RB.z-RA.z,RLEN=Math.hypot(rdx,rdz);
+const RDIR={x:rdx/RLEN,z:rdz/RLEN},RPERP={x:-RDIR.z,z:RDIR.x};
+const RHDG=Math.atan2(RDIR.x,-RDIR.z);
+function rwyBlend(X,Z){const dx=X-RA.x,dz=Z-RA.z;const al=dx*RDIR.x+dz*RDIR.z,ac=Math.abs(dx*RPERP.x+dz*RPERP.z);
+  const d=Math.max(-al-160,al-RLEN-160,ac-110);if(d<=0)return 1;if(d>=260)return 0;const t=d/260;return 1-t*t*(3-2*t);}
+
+// ================= visine =================
+function loadImg(url){return new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=rej;im.src=url;});}
+const elev=new Map();const ecv=document.createElement('canvas');ecv.width=ecv.height=256;const ectx=ecv.getContext('2d',{willReadFrequently:true});
+function getElev(z,x,y){const k=z+'/'+x+'/'+y;let e=elev.get(k);if(e)return e;e={data:null,p:null};elev.set(k,e);
+  e.p=loadImg(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`).catch(()=>loadImg(`https://elevation-tiles-prod.s3.amazonaws.com/terrarium/${z}/${x}/${y}.png`)).then(im=>{demOK++;ectx.clearRect(0,0,256,256);ectx.drawImage(im,0,0);
+    const d=ectx.getImageData(0,0,256,256).data,f=new Float32Array(65536);for(let i=0;i<65536;i++)f[i]=d[i*4]*256+d[i*4+1]+d[i*4+2]/256-32768;e.data=f;}).catch(()=>{}).then(()=>e);return e;}
+function sampleE(f,u,v){const px=clamp(u*256-.5,0,255),py=clamp(v*256-.5,0,255);const x0=px|0,y0=py|0,x1=Math.min(255,x0+1),y1=Math.min(255,y0+1),tx=px-x0,ty=py-y0;
+  const a=f[y0*256+x0],b=f[y0*256+x1],c=f[y1*256+x0],d=f[y1*256+x1];return (a+(b-a)*tx)*(1-ty)+(c+(d-c)*tx)*ty;}
+function rawHeight(X,Z){for(let z=13;z>=7;z--){const t=worldToTile(X,Z,z);const e=elev.get(z+'/'+t.x+'/'+t.y);if(e&&e.data)return sampleE(e.data,t.u,t.v);}return null;}
+let rwyElev=521,demOK=0;
+function groundH(X,Z){let h=rawHeight(X,Z);if(h===null)h=rwyElev;const b=rwyBlend(X,Z);return b>0?h+(rwyElev-h)*b:h;}
+
+// ================= scena =================
+const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.NoToneMapping;document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene();const HAZE=new THREE.Color(0xbcd2e6);
+scene.fog=new THREE.FogExp2(HAZE,2.2e-5);scene.background=HAZE;
+const pmrem=new THREE.PMREMGenerator(renderer);const envTex=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.3,900000);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
+const maxAniso=renderer.capabilities.getMaxAnisotropy();
+const sky=new THREE.Mesh(new THREE.SphereGeometry(800000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,
+  uniforms:{h:{value:HAZE},z:{value:new THREE.Color(0x2f67b3)}},
+  vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform vec3 h;uniform vec3 z;varying vec3 vp;void main(){float t=clamp(vp.y*2.2,0.,1.);gl_FragColor=vec4(mix(h,z,pow(t,.7)),1.);}'}));
+sky.renderOrder=-10;scene.add(sky);
+scene.add(new THREE.HemisphereLight(0xdbe8ff,0x6a6458,0.9));
+const sun=new THREE.DirectionalLight(0xfff2dc,2.4);sun.position.set(-0.4,0.85,0.35);scene.add(sun);scene.add(sun.target);
+const fbTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#62794a';g.fillRect(0,0,64,64);
+  for(let i=0;i<500;i++){g.fillStyle=`rgba(${40+Math.random()*60|0},${70+Math.random()*50|0},${30+Math.random()*30|0},.5)`;g.fillRect(Math.random()*64,Math.random()*64,3,3);}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+
+// ================= teren (quadtree pločica) =================
+const terrain=new THREE.Group();scene.add(terrain);
+const tiles=new Map();let active=0,ready=false,now=0;
+const N=24,MAXZ=18,LODF=2.1,MAXACTIVE=10;
+function T(z,x,y){const k=z+'/'+x+'/'+y;let t=tiles.get(k);if(!t){t={k,z,x,y,st:0,mesh:null,used:0};tiles.set(k,t);}return t;}
+function eoxTex(z,x,y){const ez=Math.min(z,14),dz=z-ez,sc=2**dz,ex=x>>dz,ey=y>>dz;
+  return loadImg(`https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/${ez}/${ey}/${ex}.jpg`).then(im=>{imgOK++;src2=true;const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;
+    t.repeat.set(1/sc,1/sc);t.offset.set((x-ex*sc)/sc,1-(y-ey*sc+1)/sc);t.needsUpdate=true;return t;}).catch(()=>{imgFail++;return null;});}
+let src2=false;
+function loadTex(z,x,y){return loadImg(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`).then(im=>{
+  imgOK++;const t=new THREE.Texture(im);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;t.needsUpdate=true;return t;}).catch(()=>eoxTex(z,x,y));}
+let imgOK=0,imgFail=0;
+function buildGeo(t,ed,ez){const {x0,z0,size}=tileWorld(t.z,t.x,t.y);const dz=t.z-ez,sc=2**dz;
+  const ou=(t.x-(t.x>>dz)*sc)/sc,ov=(t.y-(t.y>>dz)*sc)/sc,su=1/sc;const G=N+1,nv=G*G+4*G;
+  const pos=new Float32Array(nv*3),uv=new Float32Array(nv*2),idx=[];const skirt=size*0.03+20;
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++){const X=x0+size*i/N,Z=z0+size*j/N;let h=ed?sampleE(ed,ou+su*i/N,ov+su*j/N):rwyElev;const b=rwyBlend(X,Z);if(b>0)h+=(rwyElev-h)*b;
+    const n=j*G+i;pos[n*3]=X-x0;pos[n*3+1]=h;pos[n*3+2]=Z-z0;uv[n*2]=i/N;uv[n*2+1]=1-j/N;}
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*G+i,b=a+G,c=a+1,d=b+1;idx.push(a,b,c,b,d,c);}
+  let base=G*G;for(const [ax,fix] of [[0,0],[0,N],[1,0],[1,N]]){for(let k=0;k<G;k++){const i=ax?fix:k,j=ax?k:fix,s=j*G+i,n=base+k;
+    pos[n*3]=pos[s*3];pos[n*3+1]=pos[s*3+1]-skirt;pos[n*3+2]=pos[s*3+2];uv[n*2]=uv[s*2];uv[n*2+1]=uv[s*2+1];
+    if(k<N){const s2=ax?(k+1)*G+i:j*G+k+1;idx.push(s,n,s2,s2,n,n+1);}}base+=G;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();return{g,x0,z0};}
+function startLoad(t){t.st=1;active++;const ez=Math.min(t.z,13),dz=t.z-ez;const e=getElev(ez,t.x>>dz,t.y>>dz);
+  Promise.all([loadTex(t.z,t.x,t.y),e.p]).then(([tex])=>{if(t.dead){tex&&tex.dispose();return;}
+    const {g,x0,z0}=buildGeo(t,e.data,ez);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:tex||fbTex,side:THREE.DoubleSide}));
+    m.position.set(x0,0,z0);m.visible=false;m.matrixAutoUpdate=false;m.updateMatrix();t.mesh=m;t.tex=tex;terrain.add(m);t.st=2;}).finally(()=>active--);}
+let req=[],drawn=[],gEst=500;
+function visit(z,x,y,c){const t=T(z,x,y);t.used=now;const {x0,z0,size}=tileWorld(z,x,y);
+  const d=Math.hypot(Math.max(x0-c.x,0,c.x-x0-size),Math.max(0,c.y-gEst),Math.max(z0-c.z,0,c.z-z0-size));
+  if(t.st===0)req.push([d,t]);
+  if(z<MAXZ&&d<size*LODF){const cs=[T(z+1,2*x,2*y),T(z+1,2*x+1,2*y),T(z+1,2*x,2*y+1),T(z+1,2*x+1,2*y+1)];
+    if(cs.every(q=>q.st===2)){for(const q of cs)visit(q.z,q.x,q.y,c);return;}
+    for(const q of cs){q.used=now;if(q.st===0)req.push([d+1,q]);}}
+  if(t.st===2)drawn.push(t);}
+function updateTerrain(c){if(!ready)return;for(const t of drawn)if(t.mesh)t.mesh.visible=false;drawn=[];req=[];
+  const r=worldToTile(c.x,c.z,7);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)visit(7,r.x+a,r.y+b,c);
+  for(const t of drawn)t.mesh.visible=true;req.sort((a,b)=>a[0]-b[0]);for(const [,t] of req){if(active>=MAXACTIVE)break;if(t.st===0)startLoad(t);}}
+function evict(){if(tiles.size<700)return;const arr=[...tiles.values()].filter(t=>t.st!==1&&now-t.used>3).sort((a,b)=>a.used-b.used);
+  for(const t of arr.slice(0,200)){if(t.mesh){terrain.remove(t.mesh);t.mesh.geometry.dispose();t.mesh.material.dispose();}t.tex&&t.tex.dispose();t.dead=true;tiles.delete(t.k);}}
+
+// ================= 3D pista =================
+const runway=new THREE.Group();scene.add(runway);
+function canvasTex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=maxAniso;
+  if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}return t;}
+function flatQuad(c0,c1,a0,a1,y){const g=new THREE.PlaneGeometry(c1-c0,a1-a0);g.rotateX(-PI/2);g.translate((c0+c1)/2,y,-(a0+a1)/2);return g;}
+function buildRunway(){
+  while(runway.children.length)runway.remove(runway.children[0]);
+  runway.position.set(RA.x,rwyElev,RA.z);runway.rotation.y=-RHDG;
+  const L=RLEN,WID=45;
+  const asph=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#3d3f42';g.fillRect(0,0,w,h);const id=g.getImageData(0,0,w,h),d=id.data;
+    for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*34;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}g.putImageData(id,0,0);
+    for(let i=0;i<14;i++){g.strokeStyle=`rgba(20,20,20,${.12+Math.random()*.15})`;g.lineWidth=1+Math.random()*2;g.beginPath();let x=Math.random()*w;g.moveTo(x,0);g.bezierCurveTo(x+Math.random()*40-20,h*.3,x+Math.random()*40-20,h*.7,x+Math.random()*40-20,h);g.stroke();}
+  },[WID/22,L/22]);
+  const shoulder=new THREE.Mesh(flatQuad(-WID/2-8,WID/2+8,-30,L+30,.12),new THREE.MeshStandardMaterial({color:0x8a877e,roughness:.95,map:asph}));
+  const strip=new THREE.Mesh(flatQuad(-WID/2,WID/2,-30,L+30,.2),new THREE.MeshStandardMaterial({map:asph,roughness:.85}));
+  runway.add(shoulder,strip);
+  // tragovi guma
+  const skid=canvasTex(256,1024,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<220;i++){const x=w*.5+(Math.random()-.5)*w*.55+(Math.random()<.5?-1:1)*w*.08;const y=Math.random()*h,l=40+Math.random()*260;
+    const gr=g.createLinearGradient(0,y,0,y+l);gr.addColorStop(0,'rgba(10,10,10,0)');gr.addColorStop(.3,'rgba(10,10,10,.35)');gr.addColorStop(1,'rgba(10,10,10,0)');g.fillStyle=gr;g.fillRect(x,y,2+Math.random()*4,l);}});
+  const skm=new THREE.MeshBasicMaterial({map:skid,transparent:true,depthWrite:false});
+  runway.add(new THREE.Mesh(flatQuad(-14,14,200,750,.24),skm),new THREE.Mesh(flatQuad(-14,14,L-750,L-200,.24),skm));
+  // oznake
+  const mk=[];const Y=.28;
+  const both=(c0,c1,a0,a1)=>{mk.push(flatQuad(c0,c1,a0,a1,Y));mk.push(flatQuad(-c1,-c0,L-a1,L-a0,Y));};
+  mk.push(flatQuad(-WID/2+.3,-WID/2+1.2,0,L,Y),flatQuad(WID/2-1.2,WID/2-.3,0,L,Y));
+  for(let k=0;k<6;k++){const c=3+k*3.4;both(c,c+1.8,6,36);both(-c-1.8,-c,6,36);}
+  for(let a=80;a<L-110;a+=50)mk.push(flatQuad(-.45,.45,a,a+30,Y));
+  both(9,15,300,345);both(-15,-9,300,345);
+  for(const [a,n] of [[150,3],[450,2],[600,2],[750,1],[900,1]])for(let k=0;k<n;k++){const c=6+k*3;both(c,c+1.8,a,a+22.5);both(-c-1.8,-c,a,a+22.5);}
+  const white=new THREE.MeshStandardMaterial({color:0xf4f4f0,roughness:.7});
+  runway.add(new THREE.Mesh(mergeGeometries(mk),white));
+  // brojevi
+  const num=(txt)=>canvasTex(256,512,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#f4f4f0';g.font='800 470px "Barlow Condensed",Arial Narrow,sans-serif';g.textAlign='center';g.textBaseline='middle';const sc=Math.min(1,(w*.92)/g.measureText(txt).width);g.save();g.translate(w/2,h/2+20);g.scale(sc,1);g.fillText(txt,0,0);g.restore();});
+  const nm=(txt,a,flip)=>{const g=new THREE.PlaneGeometry(16,30);g.rotateX(-PI/2);if(flip)g.rotateY(PI);g.translate(0,Y,-a);runway.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:num(txt),transparent:true,depthWrite:false,roughness:.7})));};
+  nm('12',58,false);nm('30',L-58,true);
+  // svjetla
+  const lights=(color,pts,size)=>{const m=new THREE.InstancedMesh(new THREE.BoxGeometry(size,size*.6,size),new THREE.MeshBasicMaterial({color}),pts.length);
+    const o=new THREE.Object3D();pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.updateMatrix();m.setMatrixAt(i,o.matrix);});runway.add(m);};
+  const edge=[];for(let a=0;a<=L;a+=60){edge.push([-WID/2-1.5,.5,-a],[WID/2+1.5,.5,-a]);}lights(0xfff3c4,edge,.45);
+  const thr=[],end=[];for(let c=-WID/2;c<=WID/2;c+=3){thr.push([c,.5,2]);end.push([c,.5,-L-2]);}lights(0x30ff60,thr,.5);lights(0xff3030,end,.5);
+  const hAt=(c,a)=>{const X=RA.x+RDIR.x*a+RPERP.x*c,Z=RA.z+RDIR.z*a+RPERP.z*c;return groundH(X,Z)-rwyElev;};
+  const app=[],post=[];for(let a=30;a<=900;a+=30){const n=a===300?13:(a===150||a===450||a===600)?5:3;const g0=hAt(0,-a),h=Math.max(g0,0)+1.4;
+    for(let k=0;k<n;k++){const c=(k-(n-1)/2)*(a===300?2.5:1.2);app.push([c,h,a]);}post.push([a,g0,h]);}
+  lights(0xfff8e0,app,.55);
+  const pm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.08,.1,1,6),new THREE.MeshStandardMaterial({color:0x9a9a9a}),post.length);
+  const o=new THREE.Object3D();post.forEach((q,i)=>{const hh=Math.max(.3,q[2]-q[1]);o.position.set(0,q[1]+hh/2,q[0]);o.scale.set(1,hh,1);o.updateMatrix();pm.setMatrixAt(i,o.matrix);});runway.add(pm);
+  // PAPI (lijevo, 330 m)
+  const papi=[0xff2020,0xff2020,0xffffff,0xffffff];papi.forEach((c,i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(1.2,.8,.6),new THREE.MeshBasicMaterial({color:c}));m.position.set(-WID/2-15-i*9,.6,-330);runway.add(m);});
+  // vjetrokaz
+  const ws=new THREE.Group();const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,7,8),new THREE.MeshStandardMaterial({color:0xdddddd}));pole.position.y=3.5;ws.add(pole);
+  const sockT=canvasTex(64,16,(g,w,h)=>{for(let i=0;i<5;i++){g.fillStyle=i%2?'#ffffff':'#ff6a13';g.fillRect(i*w/5,0,w/5,h);}});
+  const sock=new THREE.Mesh(new THREE.CylinderGeometry(.25,.5,3.4,14,1,true),new THREE.MeshStandardMaterial({map:sockT,side:THREE.DoubleSide}));sock.rotation.z=PI/2-.15;sock.position.set(1.8,6.7,0);ws.add(sock);
+  ws.position.set(-WID/2-60,0,-260);ws.rotation.y=.9;runway.add(ws);
+}
+
+// ================= avioni =================
+// Dimenzije po stvarnim tipovima. Livreje su izmišljene domaće kompanije.
+const PLANES=[
+ {id:'a320',type:'Airbus A320neo',air:'Sarajevo Express',reg:'E7-SJJ',L:37.6,R:1.98,span:35.8,sw:25,cr:6.4,ct:1.6,wt:.44,eng:[5.75],re:1.05,el:4.6,
+  fin:{h:6.0,c:.17,sw:36},hs:{s:6.2,c:3.4,sw:30},wl:1.6,mains:[{x:3.8,ax:1}],rw:.55,vlo:70,tm:3.5,roll:1.4,pr:.5,tail:.2,
+  liv:{belly:'#1b2f6b',bellyW:.11,stripe:['#1b2f6b',-.12,.012],stripe2:['#f6c400',-.18,.008],title:'SARAJEVO EXPRESS',tc:'#1b2f6b',eng:'#1b2f6b',fin:'bih'}},
+ {id:'b777',type:'Boeing 777-300ER',air:'Drina Air',reg:'E7-DRA',L:73.9,R:3.1,span:64.8,sw:31.6,cr:11.5,ct:2.6,wt:.45,eng:[9.6],re:1.75,el:7.4,
+  fin:{h:9.2,c:.15,sw:42},hs:{s:10.7,c:6.2,sw:34},wl:0,mains:[{x:5.5,ax:3}],rw:.68,vlo:80,tm:3.0,roll:1.0,pr:.38,tail:.17,
+  liv:{belly:'#e9edf0',bellyW:.0,stripe:['#00807a',-.1,.014],stripe2:['#5fc9b8',-.16,.006],title:'DRINA AIR',tc:'#00807a',eng:'#f2f4f6',fin:'drina'}},
+ {id:'b747',type:'Boeing 747-8',air:'Neretva Airlines',reg:'E7-NRT',L:76.3,R:3.25,hump:1,span:68.4,sw:37.5,cr:12.5,ct:3,wt:.48,eng:[11.6,20.6],re:1.3,el:6,
+  fin:{h:10,c:.15,sw:45},hs:{s:11,c:6.5,sw:36},wl:0,mains:[{x:2.0,ax:2},{x:5.8,ax:2}],rw:.62,vlo:82,tm:2.9,roll:.9,pr:.36,tail:.18,
+  liv:{belly:'#ffffff',bellyW:.0,stripe:['#b3202a',-.08,.02],stripe2:['#e88a1a',-.15,.009],title:'NERETVA',tc:'#b3202a',eng:'#b3202a',fin:'neretva'}},
+ {id:'a380',type:'Airbus A380-800',air:'Bosna Sky',reg:'E7-BSA',L:72.7,R:3.57,oval:1.2,span:79.8,sw:33.5,cr:15.5,ct:3.6,wt:.47,eng:[14.3,25.6],re:1.5,el:6.8,
+  fin:{h:11.5,c:.17,sw:42},hs:{s:15,c:8,sw:34},wl:2.2,mains:[{x:1.9,ax:3},{x:5.4,ax:2}],rw:.7,vlo:80,tm:2.8,roll:.85,pr:.34,tail:.2,
+  liv:{belly:'#14306e',bellyW:.13,stripe:['#c9a227',-.2,.008],title:'BOSNA SKY',tc:'#14306e',eng:'#14306e',fin:'bosna'}},
+ {id:'beluga',type:'Airbus Beluga XL',air:'Una Cargo',reg:'E7-UNA',L:63.1,R:2.82,beluga:1,span:60.3,sw:30,cr:10.5,ct:2.6,wt:.46,eng:[9.4],re:1.45,el:6,
+  fin:{h:9.5,c:.18,sw:40},hs:{s:10.5,c:5.6,sw:30},wl:2.2,mains:[{x:4.6,ax:2}],rw:.62,vlo:72,tm:3.0,roll:1.0,pr:.4,tail:.24,cargo:1,
+  liv:{belly:'#ffffff',bellyW:0,stripe:['#1561ad',-.25,.01],title:'UNA CARGO',tc:'#1561ad',eng:'#ffffff',fin:'una'}},
+ {id:'jet',type:'Poslovni mlažnjak',air:'Igman Jet',reg:'E7-IGM',L:17.2,R:1.06,span:15.8,sw:24,cr:2.9,ct:1.1,wt:.48,rear:1,eng:[0],re:.55,el:3.1,
+  fin:{h:2.7,c:.2,sw:45},hs:{s:3.1,c:1.4,sw:30},ttail:1,wl:.9,mains:[{x:1.55,ax:1}],rw:.32,vlo:55,tm:4.2,roll:1.6,pr:.55,tail:.24,
+  liv:{belly:'#ffffff',bellyW:0,stripe:['#20304a',-.18,.02],stripe2:['#9aa6b5',-.25,.01],title:'IGMAN JET',tc:'#20304a',eng:'#f2f4f6',fin:'igman'}},
+];
+const FONT='"Barlow Condensed",Arial Narrow,sans-serif';
+
+function fusProf(P,t){const R=P.R,ov=P.oval||1;let w=R,wt=R,rt=R*ov,rb=R,cy=0;const tn=P.L>30?.085:.12,tt=P.L>30?.76:.7;
+  if(t<tn){const s=t/tn,f=Math.sqrt(Math.max(0,1-(1-s)*(1-s)));w=R*f**.8;wt=w;rt=R*ov*f**1.25;rb=R*f**.62;cy=-R*.12*(1-s)**2;}
+  else if(t>tt){const s=(t-tt)/(1-tt),k=1-.9*s**1.3;w*=k;wt=w;rt*=k;rb=R*Math.max(.03,1-.97*s**.75);cy=R*.48*s**1.6;}
+  if(P.hump){const g=sstep(.07,.13,t)*(1-sstep(.27,.43,t));rt+=R*.48*g;wt=w*(1-.18*g);}
+  if(P.beluga){const g=sstep(.02,.2,t)*(1-sstep(.55,.95,t));rt+=R*1.35*g;wt=w*(1+.42*g);}
+  return{w,wt,rt,rb,cy};}
+function fuselageGeo(P){const S=140,M=56,pos=[],uv=[],idx=[];
+  for(let i=0;i<=S;i++){const t=i/S,p=fusProf(P,t),z=-P.L/2+t*P.L;
+    for(let j=0;j<=M;j++){const ph=j/M*2*PI,c=Math.cos(ph),s=Math.sin(ph);const w=p.w+(p.wt-p.w)*sstep(-.3,.3,c);
+      pos.push(w*s,p.cy+(c>0?p.rt:p.rb)*c,z);uv.push(j/M,t);}}
+  for(let i=0;i<S;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;idx.push(a,a+1,b,a+1,b+1,b);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g;}
+
+// livreja: širina = obim (u), visina = dužina (v). Nos je dolje (t=0).
+function liveryTex(P){const Wc=1024,Hc=2048,lv=P.liv;
+  return canvasTex(Wc,Hc,(g)=>{
+    const ux=c=>Math.acos(clamp(c,-1,1))/(2*PI)*Wc;const xR=c=>ux(c),xL=c=>Wc-ux(c);const yT=t=>Hc*(1-t);
+    const pxL=Hc/P.L,pxA=Wc/(2*PI*P.R*(P.oval||1));
+    g.fillStyle='#f7f8f9';g.fillRect(0,0,Wc,Hc);
+    if(lv.bellyW){g.fillStyle=lv.belly;g.fillRect(Wc*(.5-lv.bellyW),0,Wc*lv.bellyW*2,Hc);}
+    for(const st of [lv.stripe,lv.stripe2])if(st){g.fillStyle=st[0];const [c,wu]=[st[1],st[2]];g.fillRect(xR(c)-wu*Wc/2,yT(.93),wu*Wc,yT(.06)-yT(.93));g.fillRect(xL(c)-wu*Wc/2,yT(.93),wu*Wc,yT(.06)-yT(.93));}
+    const win=(c,t0,t1,pitch)=>{if(P.cargo)return;g.fillStyle='#1c2733';const ww=.3*pxL,wh=.42*pxA;
+      for(let t=t0;t<t1;t+=pitch/P.L){const y=yT(t);for(const x of [xR(c),xL(c)]){g.beginPath();g.roundRect(x-wh/2,y-ww/2,wh,ww,Math.min(wh,ww)*.45);g.fill();}}};
+    win(.3,.12,.8,P.L>30?.53:.95);
+    if(P.oval)win(.78,.12,.78,.53);
+    if(P.hump)win(.86,.09,.3,.53);
+    // vrata
+    g.strokeStyle='rgba(60,70,80,.55)';g.lineWidth=2;
+    const doors=P.L>30?[.105,.3,.55,.79]:[.14];
+    for(const t of doors){const y=yT(t),dh=1.0*pxL;for(const [a,b] of [[xR(.62),xR(-.25)],[xL(-.25),xL(.62)]]){g.strokeRect(Math.min(a,b),y-dh/2,Math.abs(b-a),dh);}
+      if(P.oval){for(const [a,b] of [[xR(.93),xR(.68)],[xL(.68),xL(.93)]])g.strokeRect(Math.min(a,b),y-dh/2,Math.abs(b-a),dh);}}
+    // kokpit
+    g.fillStyle='#0f1923';const tc0=P.beluga?.03:(P.L>30?.032:.06),tc1=tc0+(P.L>30?.022:.05);
+    const cpC=P.beluga?[.05,.35]:[.28,.62];
+    for(const side of [1,-1]){const X=c=>side>0?xR(c):xL(c);
+      g.beginPath();g.moveTo(X(cpC[1]),yT(tc0+.004));g.lineTo(X(cpC[1]-.05),yT(tc1));g.lineTo(X(cpC[0]),yT(tc1-.004));g.lineTo(X(cpC[0]),yT(tc0));g.closePath();g.fill();}
+    g.beginPath();g.moveTo(xL(cpC[1]),yT(tc0+.004));g.lineTo(Wc,yT(tc0+.004));g.lineTo(Wc,yT(tc0-.006));g.lineTo(xL(cpC[1]+.1),yT(tc0-.004));g.fill();
+    g.beginPath();g.moveTo(xR(cpC[1]),yT(tc0+.004));g.lineTo(0,yT(tc0+.004));g.lineTo(0,yT(tc0-.006));g.lineTo(xR(cpC[1]+.1),yT(tc0-.004));g.fill();
+    g.strokeStyle='#f7f8f9';g.lineWidth=3;for(const side of [1,-1]){const X=c=>side>0?xR(c):xL(c);g.beginPath();g.moveTo(X(cpC[0]),yT((tc0+tc1)/2));g.lineTo(X(cpC[1]-.02),yT((tc0+tc1)/2));g.stroke();}
+    // natpis i registracija
+    const tl=P.L*(P.L>30?.36:.42),tCen=P.L>30?.38:.42,cTit=P.beluga?.55:(P.oval?.55:.66);
+    const txt=(s,c,tm,len,col,hh,weight)=>{g.fillStyle=col;g.font=`${weight||800} ${hh*pxA}px ${FONT}`;g.textBaseline='middle';g.textAlign='center';
+      const sc=Math.min(1,len*pxL/g.measureText(s).width);
+      g.save();g.setTransform(0,-sc,1,0,xR(c),yT(tm));g.fillText(s,0,0);g.restore();
+      g.save();g.setTransform(0,sc,-1,0,xL(c),yT(tm));g.fillText(s,0,0);g.restore();};
+    txt(lv.title,cTit,tCen,tl,lv.tc,P.R*.42);
+    txt(P.reg,.42,.86,P.L*.06,'#3a4652',P.R*.16,700);
+  });}
+function finTex(P){return canvasTex(512,512,(g,w,h)=>{const f=P.liv.fin;g.fillStyle='#f7f8f9';g.fillRect(0,0,w,h);
+  if(f==='bih'){g.fillStyle='#002395';g.fillRect(0,0,w,h);g.fillStyle='#fecb00';g.beginPath();g.moveTo(w*.18,0);g.lineTo(w*.95,0);g.lineTo(w*.95,h);g.closePath();g.fill();
+    g.fillStyle='#fff';for(let i=0;i<8;i++){const x=w*(.16+i*.1),y=h*(.03+i*.12);star(g,x,y,w*.035);}}
+  else if(f==='drina'){g.fillStyle='#00807a';g.fillRect(0,0,w,h);g.strokeStyle='#5fc9b8';g.lineWidth=20;for(let k=0;k<3;k++){g.beginPath();g.moveTo(-20,h*(.35+k*.17));g.bezierCurveTo(w*.3,h*(.15+k*.17),w*.6,h*(.55+k*.17),w+20,h*(.3+k*.17));g.stroke();}}
+  else if(f==='neretva'){g.fillStyle='#b3202a';g.fillRect(0,0,w,h);g.fillStyle='#fff';for(let k=0;k<3;k++){g.beginPath();g.moveTo(w*(.1+k*.22),h);g.lineTo(w*(.24+k*.22),h);g.lineTo(w*(.62+k*.22),0);g.lineTo(w*(.48+k*.22),0);g.fill();}}
+  else if(f==='bosna'){const gr=g.createLinearGradient(0,h,w,0);gr.addColorStop(0,'#0b2154');gr.addColorStop(1,'#1d4596');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='#c9a227';g.lineWidth=16;g.beginPath();g.moveTo(w*.05,h*.95);g.quadraticCurveTo(w*.35,h*.35,w*.98,h*.12);g.stroke();
+    g.fillStyle='#c9a227';g.beginPath();g.arc(w*.62,h*.55,w*.12,0,2*PI);g.fill();g.fillStyle='#14306e';g.beginPath();g.arc(w*.66,h*.53,w*.1,0,2*PI);g.fill();}
+  else if(f==='una'){g.fillStyle='#1561ad';g.fillRect(0,h*.0,w,h);g.fillStyle='#f7f8f9';g.beginPath();g.moveTo(0,h*.55);g.bezierCurveTo(w*.35,h*.4,w*.6,h*.75,w,h*.5);g.lineTo(w,h);g.lineTo(0,h);g.fill();}
+  else if(f==='igman'){g.fillStyle='#20304a';g.fillRect(0,0,w,h*.62);g.fillStyle='#9aa6b5';g.fillRect(0,h*.62,w,h*.06);}
+});}
+function star(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,rr=i%2?r*.42:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();}
+function planarUV(g,a,b){g.computeBoundingBox();const bb=g.boundingBox,p=g.attributes.position,uv=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){const v=[p.getX(i),p.getY(i),p.getZ(i)];uv[i*2]=(v[a]-bb.min.getComponent(a))/(bb.max.getComponent(a)-bb.min.getComponent(a));uv[i*2+1]=(v[b]-bb.min.getComponent(b))/(bb.max.getComponent(b)-bb.min.getComponent(b));}
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));}
+function wingGeo(le,te,sp,sw,tc,th){const s=new THREE.Shape(),tl=le-sp*Math.tan(sw*D2R);s.moveTo(0,le);s.lineTo(sp,tl);s.lineTo(sp,tl-tc);s.lineTo(0,te);s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelThickness:th*.35,bevelSize:th*.3,bevelSegments:2});g.translate(0,0,-th/2);g.rotateX(-PI/2);return g;}
+
+let plane=new THREE.Group(),gear=null,navL=[],P=PLANES[0];scene.add(plane);
+function disposeObj(o){o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material){const ms=Array.isArray(m.material)?m.material:[m.material];ms.forEach(x=>{x.map&&x.map.dispose();x.dispose();});}});}
+function buildPlane(p){
+  scene.remove(plane);disposeObj(plane);plane=new THREE.Group();scene.add(plane);gear=new THREE.Group();plane.add(gear);navL=[];P=p;
+  const env={envMap:envTex,envMapIntensity:.55};
+  const body=new THREE.MeshStandardMaterial({map:liveryTex(p),roughness:.3,metalness:.05,...env});
+  const wingM=new THREE.MeshStandardMaterial({color:0xd3d8dd,roughness:.38,metalness:.25,side:THREE.DoubleSide,...env});
+  const engM=new THREE.MeshStandardMaterial({color:p.liv.eng,roughness:.3,metalness:.15,side:THREE.DoubleSide,...env});
+  const metal=new THREE.MeshStandardMaterial({color:0x9aa3ad,roughness:.3,metalness:.85,...env});
+  const dark=new THREE.MeshStandardMaterial({color:0x1d2228,roughness:.55,metalness:.3});
+  const tire=new THREE.MeshStandardMaterial({color:0x131313,roughness:.9});
+  const finM=new THREE.MeshStandardMaterial({map:finTex(p),roughness:.32,metalness:.05,side:THREE.DoubleSide,...env});
+  const L=p.L,Rr=p.R,zt=t=>-L/2+t*L;
+  plane.add(new THREE.Mesh(fuselageGeo(p),body));
+  // krila
+  const hsp=p.span/2,wz=zt(p.wt),wy=p.rear?-Rr*.62:-Rr*.58,dih=(p.rear?3:5.5)*D2R;
+  const wg=wingGeo(p.cr*.5,-p.cr*.5,hsp,p.sw,p.ct,Math.max(.18,p.cr*.07));
+  const tipLE=p.cr*.5-hsp*Math.tan(p.sw*D2R);
+  for(const s of [-1,1]){const g=wg.clone();if(s<0)g.scale(-1,1,1);const m=new THREE.Mesh(g,wingM);m.position.set(0,wy,wz);m.rotation.z=s*dih;plane.add(m);
+    if(p.wl){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(-p.ct*.6,p.wl);sh.lineTo(-p.ct*.95,p.wl);sh.lineTo(-p.ct,0);const wlg=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false});wlg.translate(0,0,-.05);wlg.rotateY(PI/2);
+      const wl=new THREE.Mesh(wlg,finM);wl.position.set(s*hsp*Math.cos(dih),wy+hsp*Math.sin(dih),wz-tipLE);plane.add(wl);}
+    const nl=new THREE.Mesh(new THREE.SphereGeometry(Math.max(.1,Rr*.06),8,6),new THREE.MeshBasicMaterial({color:s<0?0xff2020:0x20ff40}));
+    nl.position.set(s*(hsp+.1)*Math.cos(dih),wy+hsp*Math.sin(dih),wz-tipLE+p.ct*.5);plane.add(nl);}
+  // motori
+  const np=[[.001,.5],[.86,.5],[1,.32],[.97,-.15],[.75,-.45],[.45,-.5],[.001,-.62]].map(q=>new THREE.Vector2(q[0]*p.re,q[1]*p.el));
+  const ng=new THREE.LatheGeometry(np,32);ng.rotateX(-PI/2);
+  let lowest=-Rr;
+  const addEng=(x,y,z)=>{const e=new THREE.Mesh(ng,engM);e.position.set(x,y,z);plane.add(e);
+    const fan=new THREE.Mesh(new THREE.CircleGeometry(p.re*.84,28),dark);fan.position.set(x,y,z-p.el*.5-.02);fan.rotation.y=PI;plane.add(fan);
+    const sp=new THREE.Mesh(new THREE.ConeGeometry(p.re*.25,p.re*.5,16),metal);sp.rotation.x=-PI/2;sp.position.set(x,y,z-p.el*.5-p.re*.2);plane.add(sp);
+    const lip=new THREE.Mesh(new THREE.TorusGeometry(p.re*.88,p.re*.06,8,28),metal);lip.position.set(x,y,z-p.el*.5);plane.add(lip);
+    lowest=Math.min(lowest,y-p.re);};
+  if(p.rear){for(const s of [-1,1]){const x=s*(Rr+p.re*1.25),y=Rr*.35,z=L*.27;addEng(x,y,z);const py=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x)-Rr*.6,.14,p.el*.45),wingM);py.position.set(s*(Rr*.6+(Math.abs(x)-Rr*.6)/2),y,z+.2);plane.add(py);}}
+  else for(const d of p.eng)for(const s of [-1,1]){const zLE=wz-(p.cr*.5-d*Math.tan(p.sw*D2R)),yW=wy+d*Math.sin(dih);
+    const y=yW-p.re*1.18,z=zLE-p.el*.05;addEng(s*d,y,z);
+    const py=new THREE.Mesh(new THREE.BoxGeometry(p.re*.22,p.re*.5,p.el*.8),engM);py.position.set(s*d,yW-p.re*.35,z+p.el*.15);plane.add(py);}
+  // rep
+  const tTE=.995,tLE=tTE-p.fin.c*1.0;const zLE=zt(tLE),zTE=zt(tTE),cr=zTE-zLE,hf=p.fin.h,ctip=cr*.38,fs=Math.tan(p.fin.sw*D2R);
+  const fsh=new THREE.Shape();fsh.moveTo(-zLE,0);fsh.lineTo(-(zLE+hf*fs),hf);fsh.lineTo(-(zLE+hf*fs+ctip),hf);fsh.lineTo(-zTE,0);fsh.closePath();
+  const fth=Math.max(.14,Rr*.11),fg=new THREE.ExtrudeGeometry(fsh,{depth:fth,bevelEnabled:true,bevelThickness:fth*.3,bevelSize:fth*.3,bevelSegments:1});fg.translate(0,0,-fth/2);fg.rotateY(PI/2);
+  planarUV(fg,2,1);const pf=fusProf(p,(tLE+tTE)/2),fy=pf.cy+pf.rt*.55;
+  const fin=new THREE.Mesh(fg,finM);fin.position.y=fy;plane.add(fin);
+  const hsg=wingGeo(p.hs.c*.5,-p.hs.c*.5,p.hs.s,p.hs.sw,p.hs.c*.38,Math.max(.12,p.hs.c*.06));
+  const hz=p.ttail?zLE+hf*fs+ctip*.55:zt(.9),hy=p.ttail?fy+hf:fusProf(p,.9).cy+(p.beluga?Rr*.5:0);
+  for(const s of [-1,1]){const g=hsg.clone();if(s<0)g.scale(-1,1,1);const m=new THREE.Mesh(g,wingM);m.position.set(0,hy,hz);m.rotation.z=s*(p.ttail?0:6)*D2R;plane.add(m);}
+  if(p.beluga){for(const s of [-1,1]){const g=new THREE.BoxGeometry(.25,hf*.32,p.hs.c*.45);const m=new THREE.Mesh(g,finM);m.position.set(s*p.hs.s*.82,hy+hf*.13,hz+p.hs.c*.2);plane.add(m);}}
+  // stajni trap
+  const gh0=Rr+p.rw*2+.4*Math.max(1,Rr/2);p.gh=Math.max(gh0,-lowest+.55);p.belly=Rr+.3;
+  const strut=(x,z,top)=>{const h=-top-(p.gh-p.rw);if(h<=0)return;const m=new THREE.Mesh(new THREE.CylinderGeometry(p.rw*.16,p.rw*.16,h+p.rw*.5,8),metal);m.position.set(x,top-h/2,z);gear.add(m);};
+  const wheel=(x,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(p.rw,p.rw,p.rw*.7,18),tire);m.rotation.z=PI/2;m.position.set(x,-p.gh+p.rw,z);gear.add(m);
+    const hub=new THREE.Mesh(new THREE.CylinderGeometry(p.rw*.5,p.rw*.5,p.rw*.72,12),metal);hub.rotation.z=PI/2;hub.position.copy(m.position);gear.add(hub);};
+  const nz=zt(P.L>30?.1:.13);strut(0,nz,-Rr*.6);wheel(-p.rw*.45,nz);wheel(p.rw*.45,nz);
+  const mz=wz+p.cr*.18;
+  for(const mg of p.mains)for(const s of [-1,1]){const x=s*mg.x;strut(x,mz,mg.x>Rr?wy:-Rr*.7);
+    for(let a=0;a<mg.ax;a++){const z=mz+(a-(mg.ax-1)/2)*p.rw*2.25;wheel(x-p.rw*.45,z);wheel(x+p.rw*.45,z);}
+    if(mg.ax>1){const bg=new THREE.Mesh(new THREE.BoxGeometry(p.rw*.3,p.rw*.3,p.rw*2.25*(mg.ax-1)+p.rw),metal);bg.position.set(x,-p.gh+p.rw,mz);gear.add(bg);}}
+  const lm=(c,x,y,z)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(Math.max(.1,Rr*.07),10,8),new THREE.MeshBasicMaterial({color:c}));m.position.set(x,y,z);plane.add(m);return m;};
+  navL.push(lm(0xffffff,0,pf.cy+pf.rt*.1,zt(.999)),lm(0xff3030,0,-Rr-.05,zt(.45)),lm(0xff3030,0,pf.cy+Rr*(P.beluga?2.2:1)*(P.oval||1)+.05,zt(.35)));
+  shadow.scale.set(p.span/17,p.L/18,1);
+  // cockpit kamera
+  const ckt=P.beluga?.05:(P.L>30?.045:.1);const cp=fusProf(p,ckt+.02);p.ck=[zt(ckt+.02),cp.cy+(P.beluga?cp.rb*.45:cp.rt*.45)];
+}
+
+// sjena
+const shadowTex=canvasTex(128,128,(g)=>{const gr=g.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(0,0,0,.5)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);});
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(17,18),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));scene.add(shadow);
+
+// PHYS-START
+const G=9.81,CL0=.25,CLA=5.0,AS=.27,CD0=.034,KI=.06;
+const _f=new THREE.Vector3(),_u=new THREE.Vector3(),_r=new THREE.Vector3(),_v=new THREE.Vector3(),_a=new THREE.Vector3(),_t=new THREE.Vector3(),_q=new THREE.Quaternion();
+const AX=new THREE.Vector3(1,0,0),AY=new THREE.Vector3(0,1,0),AZN=new THREE.Vector3(0,0,-1);
+function newState(x,y,z,hdg){return{pos:new THREE.Vector3(x,y,z),vel:new THREE.Vector3(),quat:new THREE.Quaternion().setFromAxisAngle(AY,-hdg),
+  thr:0,onGround:true,gear:true,crashed:false,why:'',stall:false,alpha:0,bank:0,pitch:0,flown:false,landed:false,V:0};}
+function rotL(s,ax,a){_q.setFromAxisAngle(ax,a);s.quat.multiply(_q);}
+function physStep(s,inp,dt,gH,P){
+  if(s.crashed)return;const KL=9.81/(.95*P.vlo*P.vlo);
+  _f.set(0,0,-1).applyQuaternion(s.quat);_u.set(0,1,0).applyQuaternion(s.quat);_r.set(1,0,0).applyQuaternion(s.quat);
+  const tg=inp.gas?1:0;s.thr+=(tg-s.thr)*Math.min(1,dt*(tg>s.thr?.7:1.1));
+  const V=s.vel.length();s.V=V;const rho=Math.exp(-s.pos.y/9000);
+  const vf=s.vel.dot(_f),vu=s.vel.dot(_u),vr=s.vel.dot(_r);
+  const alpha=V>2?Math.atan2(-vu,Math.max(vf,.1)):0,beta=V>2?Math.atan2(vr,Math.max(vf,.1)):0;
+  const clmax=CL0+CLA*AS;const cl=alpha>AS?clmax*Math.max(.45,1-(alpha-AS)*2.5):CL0+CLA*Math.max(alpha,-.25);
+  s.alpha=alpha;s.stall=!s.onGround&&alpha>AS;
+  const q=KL*V*V*rho;
+  _a.set(0,-G,0).addScaledVector(_f,P.tm*s.thr*rho**.6);
+  if(V>.5){_v.copy(s.vel).divideScalar(V);_t.copy(_u).addScaledVector(_v,-_u.dot(_v));const ln=_t.length();if(ln>1e-3)_a.addScaledVector(_t,q*cl/ln);
+    _a.addScaledVector(_v,-q*(CD0+KI*cl*cl+(s.gear?.012:0)));_a.addScaledVector(_r,-q*3*beta);}
+  s.bank=Math.atan2(-_r.y,_u.y);s.pitch=Math.asin(clamp(_f.y,-1,1));
+  const eff=clamp((V-15)/(P.vlo*.7),0,1);let p=0,qq=0,rr=0;
+  if(!s.onGround){
+    p=clamp((inp.roll*.96-s.bank)*2.0,-P.roll,P.roll)*Math.max(eff,.3);
+    const b=clamp(s.bank,-1.1,1.1);const assist=V>20?clamp(G/V*Math.sin(b)*Math.tan(b),0,.5):0;
+    const clr=Math.min(clmax*.85,G/(Math.max(.4,Math.cos(b))*KL*rho*Math.max(V,20)**2)),aT=(clr-CL0)/CLA;
+    qq=inp.pitch*P.pr*Math.max(eff,.3)+assist*eff-(alpha-aT)*1.2*eff;
+    if(alpha>AS)qq-=(alpha-AS)*5;rr=-beta*2.5*Math.max(eff,.2);
+  }else{p=-s.bank*6;rr=-inp.roll*.35*clamp(1-V/(P.vlo*1.2),.1,1)*clamp(V/3,0,1);
+    if(V>P.vlo*.8&&inp.pitch>.1)qq=inp.pitch*.2;else qq=-s.pitch*3;if(s.pitch>P.tail&&qq>0)qq=0;}
+  rotL(s,AZN,p*dt);rotL(s,AX,qq*dt);rotL(s,AY,rr*dt);s.quat.normalize();
+  s.vel.addScaledVector(_a,dt);
+  if(s.onGround){const fh=_t.set(_f.x,0,_f.z).normalize();let sp=s.vel.dot(fh);const dec=((s.thr<.12?3.0:0)+.12)*dt;
+    sp=Math.abs(sp)<=dec?0:sp-Math.sign(sp)*dec;const vy=s.vel.y;s.vel.copy(fh).multiplyScalar(sp);s.vel.y=vy;}
+  s.pos.addScaledVector(s.vel,dt);
+  const floor=gH+(s.gear?P.gh:P.belly);
+  if(s.onGround){if(_a.y>.4&&V>30){s.onGround=false;s.flown=true;s.pos.y=Math.max(s.pos.y,floor+.01);}else{s.pos.y=floor;s.vel.y=0;}}
+  else if(s.pos.y<=floor){const vs=-s.vel.y;
+    if(!s.gear)s.why='Slijetanje bez stajnog trapa';else if(vs>5)s.why='Pretvrdo slijetanje ('+Math.round(vs*196.85)+' ft/min)';
+    else if(Math.abs(s.bank)>.26)s.why='Krilo je udarilo u tlo';else if(s.pitch<-.09)s.why='Nos je udario u tlo';
+    if(s.why){s.crashed=true;s.pos.y=floor;s.vel.set(0,0,0);return;}s.onGround=true;s.pos.y=floor;s.vel.y=0;}
+  if(!s.onGround){const agl=s.pos.y-gH;if(s.gear&&agl>60&&s.vel.y>0)s.gear=false;else if(!s.gear&&agl<130&&s.vel.y<0)s.gear=true;}
+  if(s.flown&&s.onGround&&V<1)s.landed=true;
+}
+// PHYS-END
+
+// ================= ulaz =================
+const inp={gas:false,roll:0,pitch:0};
+let hasTilt=false,neutral=null,calib=true,tRoll=0,tPitch=0,mRoll=0,mPitch=0,keys={},mode='menu';
+let camMode=0,gasOn=false;const hold={L:0,R:0,U:0,D:0};
+function bindHold(id,k){const el=document.getElementById(id);const on=e=>{e.preventDefault();e.stopPropagation();try{el.setPointerCapture(e.pointerId);}catch(_){}hold[k]=1;el.classList.add('on');if(AC&&AC.state==='suspended')AC.resume();};
+  const off=e=>{hold[k]=0;el.classList.remove('on');};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);}
+bindHold('bL','L');bindHold('bR','R');bindHold('bU','U');bindHold('bD','D');
+function setGas(v){gasOn=v;const b=document.getElementById('bGas');b.classList.toggle('on',v);b.innerHTML='GAS<br><small>'+(v?'UKLJ.':'ISKLJ.')+'</small>';}
+document.getElementById('bGas').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();setGas(!gasOn);if(AC&&AC.state==='suspended')AC.resume();});
+document.getElementById('bCam').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();camMode=(camMode+1)%2;});
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{if(!keys[e.code]&&e.code==='Space'&&mode==='fly')setGas(!gasOn);keys[e.code]=true;if(e.code==='KeyC')camMode=(camMode+1)%2;
+  if(mode==='menu'){if(e.code==='ArrowRight')pick(sel+1);if(e.code==='ArrowLeft')pick(sel-1);if(e.code==='Enter')startFlight();}});
+addEventListener('keyup',e=>{keys[e.code]=false;});
+
+// ================= zvuk =================
+let AC=null,au={};
+function initAudio(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+  let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5;}
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const mst=AC.createGain();mst.gain.value=.7;mst.connect(AC.destination);
+  au.bp=AC.createBiquadFilter();au.bp.type='bandpass';au.bp.Q.value=.7;au.gN=AC.createGain();au.gN.gain.value=0;src.connect(au.bp).connect(au.gN).connect(mst);
+  au.wl=AC.createBiquadFilter();au.wl.type='highpass';au.wl.frequency.value=500;au.gW=AC.createGain();au.gW.gain.value=0;src.connect(au.wl).connect(au.gW).connect(mst);
+  au.o=AC.createOscillator();au.o.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;au.gO=AC.createGain();au.gO.gain.value=0;au.o.connect(lp).connect(au.gO).connect(mst);
+  au.b=AC.createOscillator();au.b.type='square';au.b.frequency.value=880;au.gB=AC.createGain();au.gB.gain.value=0;au.b.connect(au.gB).connect(mst);
+  src.start();au.o.start();au.b.start();}catch(e){AC=null;}}
+function updAudio(s,t){if(!AC)return;const Tm=AC.currentTime,off=s.crashed||mode!=='fly',th=off?0:s.thr,big=P.L>30?.75:1;
+  au.bp.frequency.setTargetAtTime((200+th*1300)*big,Tm,.1);au.gN.gain.setTargetAtTime(off?0:.06+th*.3,Tm,.15);
+  au.o.frequency.setTargetAtTime((50+th*140)*big,Tm,.15);au.gO.gain.setTargetAtTime(off?0:.015+th*.05,Tm,.15);
+  au.gW.gain.setTargetAtTime(off?0:Math.min(.22,(s.V/170)**2*.22),Tm,.2);au.gB.gain.setTargetAtTime(!off&&s.stall&&(t*4%1<.5)?.05:0,Tm,.01);}
+
+// ================= UI =================
+const $=id=>document.getElementById(id);
+const hint=$('hint'),warn=$('warn');let hintT=0;
+function setHint(t,dur=4){if(hint.textContent!==t)hint.textContent=t;hint.style.opacity=1;hintT=dur;}
+let sel=0;try{sel=+localStorage.getItem('avion-sel')||0;}catch(e){}
+$('dots').innerHTML=PLANES.map(()=>'<i></i>').join('');
+function pick(i){sel=(i+PLANES.length)%PLANES.length;try{localStorage.setItem('avion-sel',sel);}catch(e){}const p=PLANES[sel];buildPlane(p);
+  $('cType').textContent=p.type;$('cAir').textContent=p.air+' · '+p.reg;
+  const spec=[['Dužina',p.L.toFixed(1)+' m'],['Raspon krila',p.span.toFixed(1)+' m'],['Motori',(p.rear?2:p.eng.length*2)+''],['Polijetanje','~'+Math.round(p.vlo*1.944)+' kt']];
+  $('cSpec').innerHTML=spec.map(s=>`<span>${s[0]}</span><span>${s[1]}</span>`).join('');
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===sel));resetState();}
+$('prev').onclick=()=>pick(sel-1);$('next').onclick=()=>pick(sel+1);
+let swX=null;renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='menu')swX=e.clientX;});
+renderer.domElement.addEventListener('pointerup',e=>{if(mode==='menu'&&swX!==null){const d=e.clientX-swX;if(Math.abs(d)>50)pick(sel+(d<0?1:-1));}swX=null;});
+
+const START=W(18.3171,43.8300);START.x+=RDIR.x*80;START.z+=RDIR.z*80;
+let S=newState(START.x,rwyElev+3,START.z,RHDG),camQ=new THREE.Quaternion(),firstAir=false,msgState='',orbit=0;
+function resetState(){S=newState(START.x,groundH(START.x,START.z)+(P.gh||3),START.z,RHDG);camQ.copy(S.quat);firstAir=false;msgState='';}
+async function startFlight(){if(!ready)return;
+  try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape');}catch(e){}
+  initAudio();if(AC&&AC.state==='suspended')AC.resume();
+  resetState();setGas(false);camMode=0;mode='fly';trail.length=0;flyT0=now;mmBig=false;mm.classList.remove('big');$('menu').classList.add('hide');$('crash').classList.add('hide');$('hud').classList.remove('hide');
+  $('vName').textContent=P.type.toUpperCase();setHint('Pritisni GAS da kreneš',6);}
+$('fly').onclick=startFlight;$('again').onclick=startFlight;
+$('change').onclick=()=>{mode='menu';resetState();$('crash').classList.add('hide');$('hud').classList.add('hide');$('menu').classList.remove('hide');};
+
+// početno učitavanje
+(async()=>{try{await document.fonts.load('800 40px "Barlow Condensed"');}catch(e){}
+  pick(sel);
+  const ps=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const t=worldToTile(START.x+RDIR.x*1300+a*2500,START.z+RDIR.z*1300+b*2500,13);ps.push(getElev(13,t.x,t.y).p);}
+  const r7=worldToTile(START.x,START.z,7);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)ps.push(getElev(7,r7.x+a,r7.y+b).p);
+  await Promise.race([Promise.all(ps),new Promise(r=>setTimeout(r,9000))]);
+  let sum=0,n=0;for(let k=.1;k<=.9;k+=.1){const h=rawHeight(RA.x+rdx*k,RA.z+rdz*k);if(h!==null){sum+=h;n++;}}if(n)rwyElev=sum/n;
+  buildRunway();resetState();ready=true;$('fly').disabled=false;$('fly').textContent='LETI';})();
+
+// ================= mjesta, karta, natpisi =================
+const PLACES=[['Sarajevo',43.8563,18.4131,1],['Goražde',43.6676,18.9757,1],['Zenica',44.2034,17.9077,1],['Mostar',43.3438,17.8078,1],['Konjic',43.6519,17.9611,0],
+ ['Visoko',43.9889,18.1781,0],['Foča',43.5065,18.7786,0],['Pale',43.8169,18.5694,0],['Tuzla',44.5384,18.6763,1],['Travnik',44.2264,17.6658,0],['Jablanica',43.6600,17.7600,0],
+ ['Višegrad',43.7825,19.2917,0],['Kiseljak',43.9425,18.0786,0],['Hadžići',43.8228,18.2014,0],['Ilijaš',43.9506,18.2717,0],['Rogatica',43.8000,19.0028,0],['Kakanj',44.1286,18.1194,0],
+ ['Bjelašnica 2067 m',43.7133,18.2667,2],['Igman 1502 m',43.7500,18.2700,2],['Jahorina 1916 m',43.7333,18.5667,2],['Treskavica 2088 m',43.5953,18.3625,2],
+ ['Trebević 1627 m',43.8350,18.4417,2],['Prenj 2155 m',43.5519,17.8757,2],['Maglić 2386 m',43.2836,18.7317,2]].map(a=>({n:a[0],t:a[3],...W(a[2],a[1])}));
+// 3D natpisi
+const labels=PLACES.map(pl=>{const peak=pl.t===2;const tex=canvasTex(512,96,(g,w,h)=>{g.font=`700 ${pl.t===1?54:44}px ${FONT}`;const tw=Math.min(w-40,g.measureText(pl.n).width);
+  g.fillStyle='rgba(6,16,28,.6)';g.beginPath();g.roundRect(w/2-tw/2-20,10,tw+40,h-20,(h-20)/2);g.fill();g.fillStyle=peak?'#ffe2a8':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(pl.n,w/2,h/2+2,w-40);});
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false}));
+  const sc=pl.t===1?.06:.048;sp.scale.set(sc*512/96,sc,1);sp.renderOrder=20;sp.visible=false;scene.add(sp);return{sp,pl};});
+function updLabels(){for(const {sp,pl} of labels){const h=rawHeight(pl.x,pl.z);sp.position.set(pl.x,(h??600)+(pl.t===2?80:150),pl.z);
+  const d=camera.position.distanceTo(sp.position),maxD=pl.t===1?26000:pl.t===2?20000:12000;sp.visible=mode!=='menu'&&d<maxD&&d>500;sp.material.opacity=clamp(1.5-d/maxD*1.3,.25,1);}}
+// mini karta
+const mm=document.getElementById('mm'),mctx=mm.getContext('2d');let mmBig=false;const trail=[];let trT=0;
+mm.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();mmBig=!mmBig;mm.classList.toggle('big',mmBig);});
+const mmT=new Map();
+function mmImg(z,x,y){const k=z+'/'+x+'/'+y;let e=mmT.get(k);if(!e){e={img:null};mmT.set(k,e);
+  if(mmT.size>260){for(const [kk,v] of mmT){if(now-(v.used||0)>5){mmT.delete(kk);}if(mmT.size<200)break;}}
+  loadImg(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`).then(im=>{e.img=im;}).catch(()=>{});}
+  e.used=now;return e.img;}
+function drawMap(hdg){const dpr=Math.min(2,devicePixelRatio),cw=mm.clientWidth,ch=mm.clientHeight;if(!cw)return;
+  if(mm.width!==Math.round(cw*dpr)){mm.width=Math.round(cw*dpr);mm.height=Math.round(ch*dpr);}
+  const g=mctx;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#24384a';g.fillRect(0,0,cw,ch);
+  const px=S.pos.x,pz=S.pos.z,agl=Math.max(0,S.pos.y-groundH(px,pz));
+  const range=clamp(2500+agl*5+S.V*12,2500,60000)*(mmBig?2.4:1),rad=Math.min(cw,ch)/2,mpp=range/rad,rot=mmBig?0:hdg;
+  const z=clamp(Math.round(Math.log2(40075016*K/(mpp*256))),4,17),rr=range*1.45;
+  g.save();g.translate(cw/2,ch/2);g.rotate(-rot);
+  for(const lz of [z-2,z]){if(lz<3)continue;const a=worldToTile(px-rr,pz-rr,lz),b=worldToTile(px+rr,pz+rr,lz);if((b.x-a.x+1)*(b.y-a.y+1)>100)continue;
+    for(let x=a.x;x<=b.x;x++)for(let y=a.y;y<=b.y;y++){const im=mmImg(lz,x,y);if(im){const w=tileWorld(lz,x,y);g.drawImage(im,(w.x0-px)/mpp,(w.z0-pz)/mpp,w.size/mpp+.6,w.size/mpp+.6);}}}
+  g.strokeStyle='#ffd166';g.lineWidth=Math.max(2.5,45/mpp);g.lineCap='round';g.beginPath();g.moveTo((RA.x-px)/mpp,(RA.z-pz)/mpp);g.lineTo((RB.x-px)/mpp,(RB.z-pz)/mpp);g.stroke();
+  if(trail.length>1){g.strokeStyle='rgba(255,90,90,.9)';g.lineWidth=2;g.beginPath();trail.forEach((q,i)=>{const X=(q[0]-px)/mpp,Y=(q[1]-pz)/mpp;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.lineTo(0,0);g.stroke();}
+  g.restore();
+  const c=Math.cos(-rot),sn=Math.sin(-rot);g.textAlign='center';g.textBaseline='bottom';
+  for(const pl of PLACES){const dx=(pl.x-px)/mpp,dy=(pl.z-pz)/mpp,X=cw/2+dx*c-dy*sn,Y=ch/2+dx*sn+dy*c;if(X<4||X>cw-4||Y<10||Y>ch-4)continue;
+    if(!mmBig&&pl.t===0&&range>15000)continue;
+    g.fillStyle=pl.t===2?'#ffe2a8':'#fff';g.beginPath();if(pl.t===2){g.moveTo(X,Y-5);g.lineTo(X+4,Y+2);g.lineTo(X-4,Y+2);}else g.arc(X,Y,2.5,0,2*PI);g.fill();
+    g.font=`${pl.t===1?700:600} ${mmBig?14:11}px ${FONT}`;g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';const nm=mmBig?pl.n:pl.n.replace(/ \d+ m$/,'');g.strokeText(nm,X,Y-4);g.fillText(nm,X,Y-4);}
+  g.save();g.translate(cw/2,ch/2);g.rotate(hdg-rot);const s=mmBig?1.4:1;g.scale(s,s);g.fillStyle='#ffd166';g.strokeStyle='#10202f';g.lineWidth=1.5;g.beginPath();
+  g.moveTo(0,-11);g.lineTo(2,-4);g.lineTo(10,1);g.lineTo(10,3);g.lineTo(2,1);g.lineTo(1.5,7);g.lineTo(4,9);g.lineTo(4,10.5);g.lineTo(0,9.5);g.lineTo(-4,10.5);g.lineTo(-4,9);g.lineTo(-1.5,7);g.lineTo(-2,1);g.lineTo(-10,3);g.lineTo(-10,1);g.lineTo(-2,-4);g.closePath();g.fill();g.stroke();g.restore();
+  const nr=rad-9;g.font=`700 ${mmBig?15:11}px ${FONT}`;g.textBaseline='middle';g.fillStyle='#ff5a5a';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.7)';
+  const NX=cw/2+Math.sin(-rot)*nr,NY=ch/2-Math.cos(-rot)*nr;g.strokeText('S',NX,NY);g.fillText('S',NX,NY);
+  if(mmBig){g.textAlign='left';g.fillStyle='#fff';g.font=`600 14px ${FONT}`;const km=(range*2/1000);g.strokeText(`Širina karte ${km<10?km.toFixed(1):Math.round(km)} km · dodirni za zatvaranje`,10,ch-12);g.fillText(`Širina karte ${km<10?km.toFixed(1):Math.round(km)} km · dodirni za zatvaranje`,10,ch-12);}}
+
+setInterval(()=>{const el=document.getElementById('stat');if(!el)return;
+  const sat=imgOK>0?'✓ učitan'+(src2?' (rezervni izvor)':''):(imgFail>3?'✗ blokiran':'…'),rel=demOK>0?'✓ učitan':(elev.size>3&&[...elev.values()].every(e=>!e.data)?'✗ blokiran':'…');
+  el.textContent=`Satelitski snimci: ${sat} · Reljef: ${rel}`+((imgOK===0&&imgFail>3)?' · otvori preko https://maestrotti.github.io/let-avion/':'');},1000);
+// ================= petlja =================
+const camPos=new THREE.Vector3(),look=new THREE.Vector3(),tmp=new THREE.Vector3(),upv=new THREE.Vector3();
+let last=performance.now(),hudT=0,evT=0,elT=0,lbT=0,mmF=0,imgWarned=false,flyT0=0;
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000);last=t;now=t/1000;
+  const kr=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),kp=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
+  const wr=clamp(hold.R-hold.L+kr,-1,1),wp=clamp((hold.U-hold.D)*.8+kp,-1,1);inp.gas=gasOn;
+  inp.roll+=(wr-inp.roll)*Math.min(1,dt*3.5);inp.pitch+=(wp-inp.pitch)*Math.min(1,dt*5);
+  if(mode==='fly'&&!S.crashed){for(let i=0;i<4;i++)physStep(S,inp,dt/4,groundH(S.pos.x,S.pos.z),P);
+    if(S.crashed){mode='crash';$('why').textContent=S.why;setTimeout(()=>{if(mode==='crash')$('crash').classList.remove('hide');},700);}}
+  plane.position.copy(S.pos);plane.quaternion.copy(S.quat);plane.visible=!(mode==='fly'&&camMode===1);
+  if(gear)gear.visible=S.gear;
+  if(navL.length){navL[0].visible=(t/1000)%1.2<.08;navL[1].visible=navL[2].visible=(t/1000+.6)%1.2<.1;}
+  const gh=groundH(S.pos.x,S.pos.z),agl=S.pos.y-gh;tmp.set(0,0,-1).applyQuaternion(S.quat);
+  shadow.position.set(S.pos.x,gh+.35,S.pos.z);shadow.rotation.set(-PI/2,0,-Math.atan2(tmp.x,-tmp.z));
+  shadow.material.opacity=clamp(1-agl/(P.L*6),0,1);shadow.visible=agl<P.L*6;
+  const back=P.L*1.15+P.span*.35,upk=P.L*.17;
+  if(mode==='menu'){orbit+=dt*.12;const d=(P.L*.62+P.span*.38)*(innerWidth<innerHeight?1.6:1);camera.position.set(S.pos.x+Math.sin(orbit+RHDG+2.2)*d,S.pos.y+P.L*.09+1,S.pos.z-Math.cos(orbit+RHDG+2.2)*d);
+    camera.setViewOffset(innerWidth,innerHeight,-innerWidth*.17,innerHeight*.04,innerWidth,innerHeight);
+    camera.up.set(0,1,0);camera.lookAt(S.pos.x,S.pos.y+P.R*.3,S.pos.z);camera.near=.5;}
+  else if(camMode===0||mode==='crash'){camera.clearViewOffset();camQ.slerp(S.quat,1-Math.exp(-dt*3.5));camPos.set(0,upk,back).applyQuaternion(camQ).add(S.pos);
+    const cg=groundH(camPos.x,camPos.z)+2;if(camPos.y<cg)camPos.y=cg;camera.position.copy(camPos);
+    upv.set(0,1,0).applyQuaternion(camQ).lerp(AY,.35).normalize();camera.up.copy(upv);look.set(0,P.R,-P.L*.6).applyQuaternion(S.quat).add(S.pos);camera.lookAt(look);camera.near=.5;}
+  else{camera.clearViewOffset();camera.position.set(0,P.ck[1],P.ck[0]).applyQuaternion(S.quat).add(S.pos);camera.quaternion.copy(S.quat);camera.near=.2;}
+  camera.updateProjectionMatrix();sky.position.copy(camera.position);
+  gEst=groundH(camera.position.x,camera.position.z);scene.fog.density=2.2e-5/(1+Math.max(0,camera.position.y-gEst)/2500);
+  sun.position.copy(S.pos).add(tmp.set(-4000,8500,3500));sun.target.position.copy(S.pos);
+  updateTerrain(camera.position);evT+=dt;if(evT>2){evT=0;evict();}
+  elT+=dt;if(elT>.5){elT=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const tt=worldToTile(S.pos.x+a*1800,S.pos.z+b*1800,13);getElev(13,tt.x,tt.y);}}
+  if(mode==='fly'){hudT+=dt;if(hudT>.08){hudT=0;
+    $('vKt').textContent=Math.round(S.V*1.944)+' kt';$('vKmh').textContent=Math.round(S.V*3.6)+' km/h';
+    $('vAlt').textContent=Math.round(S.pos.y*3.281)+' ft';$('vAgl').textContent=Math.round(Math.max(0,agl-(S.gear?P.gh:P.belly)))+' m iznad tla';
+    $('vVs').textContent=(S.vel.y>=0?'+':'')+Math.round(S.vel.y*19.685)*10+' ft/min';
+    _f.set(0,0,-1).applyQuaternion(S.quat);$('vHdg').textContent=String(Math.round(((Math.atan2(_f.x,-_f.z)/D2R)+360)%360)).padStart(3,'0')+'°';
+    $('vThr').style.height=Math.round(S.thr*100)+'%';
+    warn.style.display=S.stall?'block':'none';
+    if(S.onGround&&!S.flown&&S.V>P.vlo*.8&&msgState!=='rot'){msgState='rot';setHint('Sada drži ▲ da podigneš nos!',5);}
+    if(S.flown&&S.onGround&&gasOn&&msgState!=='td'){msgState='td';setHint('Dodir! Isključi GAS za kočenje',5);}
+    if(!S.onGround&&!firstAir){firstAir=true;setHint('Polijetanje! Trap se uvlači sam iznad 60 m',5);}
+    if(S.landed&&msgState!=='land'){msgState='land';setHint('Uspješno slijetanje! Pritisni GAS za novi let',8);S.landed=false;S.flown=false;firstAir=false;}}
+    hintT-=dt;if(hintT<0)hint.style.opacity=0;}
+  lbT+=dt;if(lbT>.25){lbT=0;updLabels();}
+  if(mode==='fly'){trT+=dt;if(trT>1){trT=0;trail.push([S.pos.x,S.pos.z]);if(trail.length>1500)trail.shift();}
+    mmF++;if(mmBig||mmF%2===0){_f.set(0,0,-1).applyQuaternion(S.quat);drawMap(Math.atan2(_f.x,-_f.z));}
+    if(!imgWarned&&now-flyT0>12&&imgOK===0&&imgFail>4){imgWarned=true;setHint('Satelitski snimci se ne učitavaju. Otvori igru preko GitHub Pages linka (https), ne kao preuzeti fajl.',12);}}
+  updAudio(S,t/1000);renderer.render(scene,camera);}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
